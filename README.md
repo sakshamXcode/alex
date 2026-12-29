@@ -202,10 +202,10 @@ Then delete the folder you cloned and the PATH change the installer made (`~/.lo
 
 ## Limitations
 
-- Developed and used daily on Linux (GNOME/X11). On Windows 11 the setup, server, bus, guards and tests were run for real; voice and
-  microphone were not. macOS support is **checked by tests only**, not by daily use.
+- Developed and used daily on Linux (GNOME/X11). On Windows 11 the setup, pages, bus, guards, tests and a Claude chat were run for
+  real; voice and microphone were not. macOS support is **checked by tests only**, not by daily use.
 - On Windows the Control Room can stop processes but has no Pause/Resume.
-- troupe's Claude Code hook commands run in Git Bash or cmd on Windows, not in raw PowerShell.
+- On Windows the Claude Code hooks run in Git Bash, or in PowerShell when Git Bash is missing.
 - The guards are a tripwire for the usual commands, not a sandbox: a script that runs git itself is not seen.
 - Use troupe's guard or the one from [Troupe Lite](https://github.com/sakshamXcode/troupe-lite), not both: every check would run twice.
 - The offline microphone listener needs a capture tool (sox or ffmpeg on macOS/Windows) and a Vosk or

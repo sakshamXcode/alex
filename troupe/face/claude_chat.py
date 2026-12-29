@@ -71,7 +71,8 @@ def face_settings(effort=None, route="mcp_tool", guard=False):
         cfg["disableAllHooks"] = False      # the command line outranks settings files, so none can turn this off
         cfg["hooks"]["PreToolUse"].append({"matcher": "Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit|Read|Grep|"
                                                       "WebFetch|mcp__.*", "hooks": [{
-            "type": "command", "command": osal.hook_shell_join([sys.executable, rails]), "timeout": 10}]})
+            "type": "command", "command": osal.hook_shell_join([sys.executable, rails]), "timeout": 10,
+            "onFailure": "block"}]})            # no guard, no tool
     if route == "hook":
         cfg["hooks"]["PermissionRequest"] = [{"hooks": [{
             "type": "command", "command": f"{cmd} hook approve", "timeout": HOOK_TIMEOUT}]}]

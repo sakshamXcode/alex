@@ -18,6 +18,7 @@ First public version.
 ### Windows
 - The AI brain starts, and Claude is found in the VS Code extension when no `claude` command is installed.
 - Text goes in and out as UTF-8: an emoji no longer stops a command.
+- The hooks also run without Git Bash. Before, Claude refused every tool call there.
 - ALEX hears again right after it has spoken, and "stop" also stops an answer that was just starting.
 - Settings can be saved while another ALEX process reads them, and the message bus lets go of its database.
 - `alex.cmd` and `troupe.cmd` report failures, and `troupe` starts from Git Bash without a `python3`.

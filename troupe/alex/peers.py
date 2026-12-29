@@ -252,7 +252,8 @@ def roster(hours=24, include_brain=False):
 def hook_command():
     parts = [sys.executable, os.path.join(HERE, "peers.py")]
     if os.name == "nt":
-        return " ".join('"' + p.replace("\\", "/") + '"' for p in parts) + " hook"
+        from troupe import osal                 # only the running ALEX writes hooks, so the package is there
+        return osal.hook_shell_join(parts) + " hook"
     return " ".join(shlex.quote(p) for p in parts) + " hook"
 
 

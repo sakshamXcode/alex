@@ -126,6 +126,24 @@ class SharedFileTests(Folder):
         self.assertEqual([a["name"] for a in bus.who()], ["one"])
 
 
+class HookCommandTests(Folder):
+    def test_program_without_quotes(self):
+        with mock.patch.object(osal, "OS", "windows"):
+            self.assertEqual(osal.hook_shell_join(["C:\\py\\python.exe", "C:\\a b\\x.py", "hook"]), 'C:/py/python.exe "C:/a b/x.py" hook')
+            self.assertEqual(osal.hook_shell_join(["C:\\no such\\python.exe", "hook"]), '"C:/no such/python.exe" hook')   # no short name
+
+    @unittest.skipUnless(os.name == "nt", "the shell Claude Code uses for hooks when Git Bash is missing")
+    def test_the_guard_runs_in_powershell(self):
+        """PowerShell only prints a line that starts with a quote; Claude Code then refuses every tool call."""
+        cfg = json.loads(claude_chat.face_settings(guard=True))
+        guard = cfg["hooks"]["PreToolUse"][1]["hooks"][0]
+        self.assertEqual(guard["onFailure"], "block")
+        for cmd, refused in (("git push", True), ("Get-Location", False)):
+            data = json.dumps({"session_id": "s", "cwd": self.dir, "tool_name": "PowerShell", "tool_input": {"command": cmd}}).encode()
+            done = subprocess.run(["powershell", "-NoProfile", "-Command", guard["command"]], input=data, capture_output=True, timeout=60)
+            self.assertEqual((done.returncode, b'"deny"' in done.stdout), (0, refused), (cmd, done.stdout, done.stderr))
+
+
 class TextTests(Folder):
     def troupe(self, *args, data=None):
         env = dict(os.environ, PYTHONIOENCODING="", PYTHONUTF8="0", PYTHONDONTWRITEBYTECODE="1")

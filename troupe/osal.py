@@ -140,13 +140,30 @@ def shell_join(argv):
     return " ".join(shlex.quote(str(a)) for a in argv)
 
 
+def bare_program(path):
+    """A program path that needs no quotes in any Windows shell: "C:/Program Files/x.exe" becomes "C:/PROGRA~1/x.exe".
+    Quoted as before when Windows keeps no short names on that drive."""
+    odd = re.compile(r"[^\w:./~+-]")
+    if odd.search(path.replace("\\", "/")):
+        try:
+            import ctypes
+            buf = ctypes.create_unicode_buffer(1024)
+            if 0 < ctypes.windll.kernel32.GetShortPathNameW(path, buf, 1024) < 1024:
+                path = buf.value
+        except (AttributeError, OSError):       # not really Windows (tests)
+            pass
+    path = path.replace("\\", "/")
+    return f'"{path}"' if odd.search(path) else path
+
+
 def hook_shell_join(argv):
-    """A command string for AI-tool hook/command configs. POSIX: shlex quoting. Windows: double quotes and
-    forward slashes, which both Git Bash (Claude Code's shell there) and cmd.exe accept."""
+    """A command string for AI-tool hook/command configs. POSIX: shlex quoting. Windows: forward slashes, the program
+    without quotes and the rest in double quotes, which both shells of Claude Code there run: Git Bash, and PowerShell
+    when Git Bash is missing (it would only print a line that starts with a quote)."""
     if OS != "windows":
         return " ".join(shlex.quote(str(a)) for a in argv)
-    out = []
-    for a in argv:
+    out = [bare_program(str(argv[0]))]
+    for a in argv[1:]:
         a = str(a).replace("\\", "/")
         out.append('"%s"' % a.replace('"', '\\"') if (not a or re.search(r'[\s"&|<>^()%!]', a) or "/" in a) else a)
     return " ".join(out)

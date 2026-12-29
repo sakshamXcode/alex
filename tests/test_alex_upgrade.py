@@ -239,10 +239,10 @@ class OffLimitsTest(unittest.TestCase):
             (self.assertIsNotNone if (cmd, folder) in refused else self.assertIsNone)(why, (cmd, folder))
 
     def test_home_below_a_system_folder(self):
-        with mock.patch.object(rails, "HOME", rails.real("/var/home/me")), \
+        with mock.patch.object(rails, "HOME", rails.real("/var/people/me")), \
                 mock.patch.object(rails, "SYSTEM_PREFIXES", (rails.real("/var"), rails.real("/root"))):
-            self.assertIsNone(rails.why_no_write("/var/home/me/notes.txt"))
-            for path in ("/var/lib/x", "/var/home/other/x", "/var/home", "/root/x"):
+            self.assertIsNone(rails.why_no_write("/var/people/me/notes.txt"))
+            for path in ("/var/lib/x", "/var/people/other/x", "/var/people", "/root/x"):
                 self.assertIn("system", rails.why_no_write(path) or "", path)
         with mock.patch.object(rails, "HOME", rails.real("/root")), mock.patch.object(rails, "SYSTEM_PREFIXES", (rails.real("/root"),)):
             self.assertIn("system", rails.why_no_write("/root/x") or "")

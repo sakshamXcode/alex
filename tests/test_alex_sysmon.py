@@ -188,7 +188,7 @@ class RealActTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.saved = (sysmon.HOME_ROOT, sysmon.FACE_PID, sysmon.PROC_ROOT, sysmon.FORCE_AFTER)
         sysmon.PROC_ROOT = "/proc"
-        sysmon.HOME_ROOT = self.tmp.name
+        sysmon.HOME_ROOT = os.path.realpath(self.tmp.name)
         sysmon.FACE_PID = 999999
         os.environ["TROUPE_HOME"] = os.path.join(self.tmp.name, "th")
         proj = os.path.join(self.tmp.name, "proj")

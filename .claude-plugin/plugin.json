@@ -1,0 +1,21 @@
+{
+  "name": "alex",
+  "version": "0.2.0",
+  "description": "ALEX, a local desktop assistant for people who work with AI coding agents, and troupe, the self-checking agent team and message bus behind it. Adds the `alex` and `troupe` commands and a skill that knows how to use them.",
+  "author": {
+    "name": "Saksham Singh",
+    "url": "https://github.com/sakshamXcode"
+  },
+  "homepage": "https://github.com/sakshamXcode/alex",
+  "repository": "https://github.com/sakshamXcode/alex",
+  "license": "MIT",
+  "keywords": [
+    "assistant",
+    "voice",
+    "agents",
+    "orchestration",
+    "message-bus",
+    "guardrails",
+    "dashboard"
+  ]
+}

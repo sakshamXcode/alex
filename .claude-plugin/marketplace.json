@@ -1,0 +1,14 @@
+{
+  "name": "alex",
+  "owner": {
+    "name": "Saksham Singh"
+  },
+  "description": "ALEX and troupe, installable from their own repository.",
+  "plugins": [
+    {
+      "name": "alex",
+      "source": "./",
+      "description": "Local desktop assistant, agent team and cross-AI message bus."
+    }
+  ]
+}

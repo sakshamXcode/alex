@@ -1,5 +1,7 @@
 # ALEX
 
+[![tests](https://github.com/sakshamXcode/alex/actions/workflows/tests.yml/badge.svg)](https://github.com/sakshamXcode/alex/actions/workflows/tests.yml)
+
 **A local AI desktop assistant for people who work with AI coding agents.** ALEX gives you a calm Home screen
 of live widgets (weather, developer news, your agent sessions, token spending, trackers, system load), a Desk to
 chat with Claude Code, and a Control Room for the processes on your machine. You can talk to it by voice or type.
@@ -33,7 +35,7 @@ speak.
 ## Install
 
 ```bash
-git clone https://github.com/<your-account>/alex.git
+git clone https://github.com/sakshamXcode/alex.git
 cd alex
 ```
 
@@ -55,8 +57,22 @@ Both installers work at user level only: no sudo, no administrator rights, nothi
 Before changing your PATH they print the exact change and ask. You can skip that and run `bin/alex`
 (`bin\alex.cmd` on Windows; `bin\troupe.cmd` for the troupe commands) from the folder directly.
 
-**From Claude Code or another AI agent:** you can ask it to run the installer. Setup still asks *you* every
-question; an agent cannot grant permissions on your behalf.
+**From Claude Code, as a plugin**
+
+```
+/plugin marketplace add sakshamXcode/alex
+/plugin install alex@alex
+```
+
+This gives Claude the `alex` and `troupe` commands and a [skill](skills/troupe-agentic-ai/SKILL.md) that knows how to use them; ask it to "set up
+ALEX" or "give this repo a troupe". The plugin itself adds no hooks and starts nothing. Its folder is replaced with every update, so the first
+`alex setup` or `troupe install` prints the one command that makes a copy that stays. On Windows the plugin needs
+[Git for Windows](https://git-scm.com/download/win).
+
+**As a skill only:** copy the folder [`skills/troupe-agentic-ai`](skills/troupe-agentic-ai) to `~/.claude/skills/`. It finds an installed ALEX, or
+asks before it gets one.
+
+Any other AI agent can run the installer for you too. Setup still asks *you* every question; an agent should not grant permissions on your behalf.
 
 ## Setup: the questions
 
@@ -96,7 +112,7 @@ No, and each answer is saved with the time you gave it.
 | Permission | What a yes allows |
 |---|---|
 | `consent_autostart` | start at login: the local Face server, plus the wake listener if the microphone is also allowed. User-level entries only: a systemd user unit or XDG autostart on Linux, a LaunchAgent on macOS, the Startup folder on Windows |
-| `consent_mic` | listen to the microphone for "Alex, wake up" or three claps (audio stays on this machine and is never saved) |
+| `consent_mic` | listen to the microphone for "Alex, wake up" or three claps (this listener keeps the audio on this machine and never saves it) |
 | `consent_voice` | speak replies out loud (otherwise replies show on screen only) |
 | `consent_control_stop` | let the Control Room stop or pause a process **when you tap** it; protected system tasks never get a button |
 | `consent_launch_agents` | let ALEX start Claude Code / agent sessions, background jobs, and tracker checks (these use your provider and its tokens; tool Allow prompts still come to you) |
@@ -177,18 +193,21 @@ Then delete the folder you cloned and the PATH change the installer made (`~/.lo
 
 - Everything runs on your machine. The Face server listens on `127.0.0.1` only and every request needs a
   random token stored in your troupe folder (`~/.troupe/face.token`).
-- No telemetry, no analytics, no account. The only network calls are the ones you turn on: weather
-  (Open-Meteo), news feeds, your chosen AI provider, and an optional one-time IP lookup to guess your city when
-  none is set.
-- Microphone audio is processed locally and never saved. Settings, memory notes and history stay in your troupe
+- No telemetry, no analytics, no account. The pages load nothing from other servers; their fonts are included. The only network calls are the
+  ones you turn on: weather (Open-Meteo), news feeds, your chosen AI provider, and an optional one-time IP lookup to guess your city when none
+  is set. If you let the *browser* do the speech recognition (`stt_engine` browser), Chrome sends that audio to Google; Vosk and whisper.cpp
+  stay on your machine.
+- ALEX's own microphone listener works locally and never saves audio. Settings, memory notes and history stay in your troupe
   folder.
 
 ## Limitations
 
-- Developed and used daily on Linux (GNOME/X11). macOS and Windows support comes from an OS layer
-  (`troupe/osal.py`) that is **verified by simulation only** (unit tests that fake each OS), not yet by daily use.
+- Developed and used daily on Linux (GNOME/X11). On Windows 11 the setup, server, bus, guards and tests were run for real; voice and
+  microphone were not. macOS support is **checked by tests only**, not by daily use.
 - On Windows the Control Room can stop processes but has no Pause/Resume.
 - troupe's Claude Code hook commands run in Git Bash or cmd on Windows, not in raw PowerShell.
+- The guards are a tripwire for the usual commands, not a sandbox: a script that runs git itself is not seen.
+- Use troupe's guard or the one from [Troupe Lite](https://github.com/sakshamXcode/troupe-lite), not both: every check would run twice.
 - The offline microphone listener needs a capture tool (sox or ffmpeg on macOS/Windows) and a Vosk or
   whisper.cpp model. Without them, type to ALEX or use the browser's speech while Home is open.
 - Desktop control is Linux/X11 only and needs `libXtst` and ImageMagick (`import`).
@@ -245,9 +264,12 @@ troupe/alex/                          ALEX: settings, brain, ears, voice, MCP to
 troupe/face/                          Face server + web app (Home, Desk, Control Room, Guide)
 troupe/alex/rails.py                  the guard on every chat ALEX runs
 troupe/osal.py                        OS layer (Linux, macOS, Windows)
-tests/                                offline tests: python3 -m pytest -q
+.claude-plugin/                       makes this repository a Claude Code plugin and its own marketplace
+tests/                                offline tests: python3 -m unittest discover -t . -s tests
 ```
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE). The bundled fonts are under the [SIL Open Font License](troupe/face/web/fonts/OFL.txt).

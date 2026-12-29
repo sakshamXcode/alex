@@ -1,5 +1,18 @@
-#!/usr/bin/env python3
-import os, sys
+#!/bin/sh
+''':'
+# troupe launcher: a shell script and a Python file in one. `python bin/troupe` works too, on every system.
+for py in python3 python; do
+  if command -v "$py" >/dev/null 2>&1 && "$py" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' 2>/dev/null; then
+    exec "$py" "$0" "$@"
+  fi
+done
+echo "troupe: Python 3.9 or newer is required (python3 not found)" >&2
+exit 1
+'''
+import os
+import sys
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
-from troupe.cli import main
+from troupe.cli import main  # noqa: E402
+
 sys.exit(main())

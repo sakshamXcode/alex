@@ -26,6 +26,18 @@ import subprocess
 PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
+def plugin_copy_problem():
+    """Claude Code keeps an installed plugin in a folder that is replaced with every update. Hooks and login entries
+    written from there would point at nothing one day, so they are only written from a copy that stays. "" when fine."""
+    if "/plugins/cache/" not in PACKAGE_DIR.replace("\\", "/"):
+        return ""
+    root = os.path.dirname(PACKAGE_DIR)
+    how = (f'powershell -ExecutionPolicy Bypass -File "{os.path.join(root, "install.ps1")}" -CopyTo "$env:LOCALAPPDATA\\alex"'
+           if os.name == "nt" else f'sh "{os.path.join(root, "install.sh")}" --copy-to ~/.local/share/alex')
+    return ("this copy belongs to a Claude Code plugin and is replaced with every plugin update. "
+            f"Make a copy that stays, and run the command from there:\n  {how}")
+
+
 def troupe_home():
     path = os.environ.get("TROUPE_HOME") or os.path.expanduser("~/.troupe")
     if not os.environ.get("TROUPE_HOME") and os.name == "nt" and os.environ.get("APPDATA") \

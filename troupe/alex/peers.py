@@ -45,10 +45,10 @@ def _load(path):
         return {}
 
 
-def _save(path, data):
+def _save(path, data, indent=None):
     tmp = f"{path}.{os.getpid()}.tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(data, fh)
+        json.dump(data, fh, indent=indent)
     for attempt in range(50):           # own copy of osal.replace: this file also runs alone, as a hook
         try:
             return os.replace(tmp, path)
@@ -289,7 +289,7 @@ def install(settings_path=None, remove=False):
             hooks[event] = groups
         else:
             hooks.pop(event, None)
-    _save(path, data)
+    _save(path, data, indent=2)                # people read and edit this file
     return path
 
 

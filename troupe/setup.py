@@ -398,6 +398,10 @@ def setup(argv, inp=None, out=None, env=None):
     p.add_argument("--no-autostart-apply", action="store_true", help=argparse.SUPPRESS)
     a = p.parse_args(argv)
     out = out or sys.stdout
+    problem = paths.plugin_copy_problem()
+    if problem:
+        print(f"alex setup: {problem}", file=sys.stderr)
+        return 1
     answers = {}
     if a.answers:
         with open(a.answers, encoding="utf-8") as fh:

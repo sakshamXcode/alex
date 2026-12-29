@@ -1,4 +1,4 @@
-Fonts used by the pages, Latin characters only, unmodified files from Google Fonts. All are under the SIL Open Font License 1.1
+Fonts used by the pages, Latin characters only, unmodified files from Google Fonts. All are under the SIL Open Font License 1.1, see [OFL.txt](OFL.txt)
 (<https://openfontlicense.org>):
 
 - Fredoka, copyright The Fredoka Project Authors, <https://github.com/hafontia/Fredoka-One>

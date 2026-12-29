@@ -398,6 +398,10 @@ def install_alex(dry_run=False, out=None, home=None):
 
 def run(argv):
     args = list(argv)
+    problem = paths.plugin_copy_problem()
+    if problem and "--dry-run" not in args:
+        print(f"install: {problem}", file=sys.stderr)
+        return 1
     if "--alex" in args:
         return 0 if install_alex("--dry-run" in args) else 1
     if "--face" in args:

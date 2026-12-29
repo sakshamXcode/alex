@@ -65,7 +65,7 @@ if ($parts -contains $bin) {
     Write-Host "PATH: $bin is already on your user PATH"
 } else {
     Write-Host "To run 'alex' from any terminal, $bin must be on your user PATH."
-    Write-Host "  The change: [Environment]::SetEnvironmentVariable('Path', `$env:Path_User + ';$bin', 'User')"
+    Write-Host "  The change: [Environment]::SetEnvironmentVariable('Path', <your user PATH> + ';$bin', 'User')"
     if (Ask "Add $bin to your user PATH now?") {
         $new = (($parts + $bin) -join ";")
         [Environment]::SetEnvironmentVariable("Path", $new, "User")

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>A.L.E.X</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/theme.css">
+<script>try { var t = localStorage.getItem('troupe.theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) { /* storage blocked */ }</script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--base); color: var(--ink); font: 14px/1.35 var(--font-body); }
+  #screen { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  #dock { position: fixed; right: 14px; bottom: 90px; z-index: 10; width: min(320px, calc(100vw - 20px)); background: var(--surface);
+          border: 3px solid var(--line); border-radius: 22px; box-shadow: 6px 6px 0 var(--line); padding: 10px; display: grid; gap: 8px; }
+  #head { display: flex; align-items: center; gap: 10px; cursor: grab; touch-action: none; user-select: none; }
+  #orb { width: 34px; height: 34px; flex: none; border-radius: 50%; border: 3px solid var(--line); background: var(--lilac); }
+  #dock[data-s="idle"] #orb, #dock[data-s="waiting"] #orb { background: var(--violet); }
+  #dock[data-s="listening"] #orb { background: var(--mint); animation: beat 1.2s ease-in-out infinite; }
+  #dock[data-s="thinking"] #orb { background: var(--tangerine); animation: beat .7s ease-in-out infinite; }
+  #dock[data-s="speaking"] #orb { background: var(--pink); animation: beat .5s ease-in-out infinite; }
+  #dock[data-s="muted"] #orb { background: var(--cherry); }
+  @keyframes beat { 50% { transform: scale(1.18); } }
+  #who { flex: 1; min-width: 0; font-family: var(--font-display); }
+  #who b { display: block; font-size: 16px; }
+  #state { display: block; color: var(--muted); font: 12px var(--font-body); }
+  button { font: 600 12px var(--font-display); color: var(--ink); background: var(--surface-2); border: 2px solid var(--line);
+           border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+  button:hover { background: var(--lilac); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+  button[aria-current="true"] { background: var(--violet); color: var(--on-bright); }
+  #voice .alex > * { display: none; }
+  #voice .alex > .tlog:not([hidden]), #voice .alex > .jobs:not([hidden]) { display: grid; gap: 5px; }
+  #voice .alex > .livepill:not([hidden]), #voice .alex > .interim:not(:empty) { display: block; color: var(--muted); font-size: 12px; }
+  #voice .tlog { max-height: 170px; overflow: auto; }
+  #voice .bub { overflow-wrap: anywhere; }
+  #voice .who::after { content: ': '; }
+  #voice .b-you { color: var(--muted); }
+  #voice .err { color: var(--cherry); }
+  #voice .interim { font-style: italic; }
+  #voice .jobchip { font-size: 12px; }
+  nav, #acts { display: flex; flex-wrap: wrap; gap: 5px; }
+  form { display: flex; gap: 6px; }
+  input { flex: 1; min-width: 0; color: var(--ink); background: var(--base); border: 2px solid var(--line); border-radius: 999px; padding: 6px 12px; font: inherit; }
+  #dock.small { width: auto; }
+  #dock.small > :not(#head), #dock.small #who { display: none; }
+  @media (prefers-reduced-motion: reduce) { #orb { animation: none !important; } }
+</style>
+</head>
+<body>
+<iframe id="screen" title="ALEX screen" allow="microphone; camera; autoplay; fullscreen; clipboard-write"></iframe>
+<aside id="dock" data-s="idle" aria-label="ALEX controller">
+  <div id="head">
+    <span id="orb" aria-hidden="true"></span>
+    <span id="who"><b>ALEX</b><span id="state" role="status">Starting…</span></span>
+    <button id="size" type="button" aria-label="Shrink or grow ALEX">–</button>
+  </div>
+  <div id="voice"></div>
+  <nav aria-label="Screens">
+    <button data-screen="home">Home</button><button data-screen="desk">Desk</button><button data-screen="control">Control</button>
+    <button data-screen="live">Live</button><button data-screen="cosmos">Cosmos</button>
+    <button data-screen="guide">Guide</button>
+  </nav>
+  <form id="ask"><input id="text" autocomplete="off" placeholder="Tell ALEX…" aria-label="Tell ALEX"><button>Send</button></form>
+  <div id="acts">
+    <button type="button" id="mute">Mute mic</button>
+    <button type="button" id="hush">Stop talking</button>
+    <button type="button" data-say="alex wake up" id="wake">Wake</button>
+    <button type="button" data-say="sleep" id="sleep">Sleep</button>
+  </div>
+</aside>
+<script type="module" src="/static/shell.js"></script>
+</body>
+</html>

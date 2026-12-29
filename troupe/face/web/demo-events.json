@@ -1,0 +1,1557 @@
+{
+ "_note": "Synthetic demo data for ?demo=1. No real sessions, people or companies.",
+ "chat_id": "demo-chat",
+ "chat_session": "demo-s1",
+ "state": {
+  "sessions": [
+   {
+    "source": "claude",
+    "id": "demo-s1",
+    "title": "Dark mode for settings",
+    "cwd": "~/projects/acme-web",
+    "repo": "acme-web",
+    "branch": "main",
+    "updated": "2026-11-15T09:40:00Z",
+    "live": true,
+    "state": "working",
+    "rc": true,
+    "spend": 0
+   },
+   {
+    "source": "claude",
+    "id": "demo-s2",
+    "title": "Refactor billing export",
+    "cwd": "~/projects/acme-api",
+    "repo": "acme-api",
+    "branch": "feat/export",
+    "updated": "2026-11-15T09:20:00Z",
+    "live": true,
+    "state": "waiting",
+    "rc": false,
+    "spend": 52300
+   },
+   {
+    "source": "codex",
+    "id": "demo-c1",
+    "title": "Codex: tidy CI workflow",
+    "cwd": "~/projects/acme-web",
+    "repo": "acme-web",
+    "branch": "ci",
+    "updated": "2026-11-15T08:55:00Z",
+    "live": true,
+    "state": "idle",
+    "rc": false,
+    "spend": 9100
+   },
+   {
+    "source": "claude",
+    "id": "demo-p1",
+    "title": "Write release notes for 2.4",
+    "cwd": "~/projects/acme-web",
+    "repo": "acme-web",
+    "branch": "main",
+    "updated": "2026-11-14T17:02:00Z",
+    "live": false,
+    "state": "done",
+    "rc": false,
+    "spend": 22000
+   },
+   {
+    "source": "claude",
+    "id": "demo-p2",
+    "title": "Why does the login test flake?",
+    "cwd": "~/projects/acme-api",
+    "repo": "acme-api",
+    "branch": "main",
+    "updated": "2026-11-13T11:30:00Z",
+    "live": false,
+    "state": "failed",
+    "rc": false,
+    "spend": 61000
+   },
+   {
+    "source": "codex",
+    "id": "demo-c2",
+    "title": "Port date utils to Temporal",
+    "cwd": "~/projects/acme-lib",
+    "repo": "acme-lib",
+    "branch": "main",
+    "updated": "2026-11-12T15:10:00Z",
+    "live": false,
+    "state": "done",
+    "rc": false,
+    "spend": 14000
+   }
+  ],
+  "flows": [],
+  "repos": [
+   {
+    "repo": "acme-web",
+    "branch": "main",
+    "dirty": 0
+   },
+   {
+    "repo": "acme-api",
+    "branch": "feat/export",
+    "dirty": 3
+   }
+  ],
+  "chats": [
+   {
+    "chat_id": "demo-chat",
+    "ai": "claude",
+    "session": "demo-s1"
+   }
+  ],
+  "court": {
+   "ledgers": {},
+   "alerts": [],
+   "roster_changed": "",
+   "ratings": [
+    {
+     "date": "2026-11-14",
+     "order": "export fix",
+     "worker": "Mistri_Kallu_Ram_6",
+     "claimed": "3 files fixed, tests pass",
+     "actually": "true, 3 files, 41/41",
+     "score": 9,
+     "lesson": "Keep line endings."
+    },
+    {
+     "date": "2026-11-14",
+     "order": "export fix",
+     "worker": "Jasoos_Ravi_7",
+     "claimed": "found root cause",
+     "actually": "found 1 of 2 causes",
+     "score": 6,
+     "lesson": "Follow imports one hop."
+    },
+    {
+     "date": "2026-11-13",
+     "order": "flaky login",
+     "worker": "Nyayadhish_Lalit_Prasad_4",
+     "claimed": "all lines checked",
+     "actually": "all lines checked",
+     "score": 10,
+     "lesson": ""
+    }
+   ],
+   "morale": {
+    "Mistri_Kallu_Ram_6": {
+     "gold": 120,
+     "lashes": 0,
+     "emotion": "Confident"
+    },
+    "Jasoos_Ravi_7": {
+     "gold": 40,
+     "lashes": 50,
+     "emotion": "Wary"
+    },
+    "Jasoos_Meera_8": {
+     "gold": 60,
+     "lashes": 0,
+     "emotion": "Eager"
+    },
+    "Nyayadhish_Lalit_Prasad_4": {
+     "gold": 200,
+     "lashes": 0,
+     "emotion": "Calm"
+    }
+   },
+   "roster": [
+    {
+     "no": "4",
+     "worker": "Nyayadhish_Lalit_Prasad_4",
+     "tier": "judge",
+     "duty": "checks ledger vs evidence",
+     "model": "opus",
+     "task_force": ""
+    },
+    {
+     "no": "6",
+     "worker": "Mistri_Kallu_Ram_6",
+     "tier": "builder",
+     "duty": "builds the ordered change",
+     "model": "sonnet",
+     "task_force": ""
+    },
+    {
+     "no": "7",
+     "worker": "Jasoos_Ravi_7",
+     "tier": "scout (recon)",
+     "duty": "finds code",
+     "model": "haiku",
+     "task_force": "recon_pair"
+    },
+    {
+     "no": "8",
+     "worker": "Jasoos_Meera_8",
+     "tier": "scout (recon)",
+     "duty": "finds code",
+     "model": "haiku",
+     "task_force": "recon_pair"
+    }
+   ],
+   "task_forces": {
+    "recon_pair": [
+     "Jasoos_Ravi_7",
+     "Jasoos_Meera_8"
+    ]
+   },
+   "feed": [
+    {
+     "ts": "2026-11-15T09:10:00Z",
+     "from": "codex",
+     "to": "claude",
+     "text": "CI workflow tidy is ready for review."
+    }
+   ],
+   "gates": {
+    "decrees": {
+     "demo-s1": {
+      "allow_commit": true,
+      "allow_push": false
+     }
+    },
+    "treasury": "unavailable"
+   }
+  }
+ },
+ "events": [
+  {
+   "at": 0,
+   "session": "demo-s1",
+   "kind": "session_update",
+   "summary": "Claude ready (sonnet)",
+   "data": {
+    "title": "Dark mode for settings",
+    "cwd": "~/projects/acme-web",
+    "branch": "main",
+    "model": "sonnet",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 150,
+   "session": "demo-s1",
+   "kind": "order",
+   "summary": "Add a dark-mode toggle to the settings page and keep the colour tokens in one place",
+   "data": {
+    "prompt": "Add a dark-mode toggle to the settings page and keep the colour tokens in one place",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 160,
+   "session": "demo-s1",
+   "kind": "chat_message",
+   "summary": "Add a dark-mode toggle to the settings page and keep the colour tokens in one place",
+   "data": {
+    "role": "user",
+    "text": "Add a dark-mode toggle to the settings page and keep the colour tokens in one place",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 450,
+   "session": "demo-s1",
+   "kind": "ledger_update",
+   "summary": "ledger",
+   "data": {
+    "items": [
+     {
+      "id": "R1",
+      "state": "open",
+      "text": "Find the settings page component",
+      "evidence": ""
+     },
+     {
+      "id": "R2",
+      "state": "open",
+      "text": "Move colour tokens into theme.css",
+      "evidence": ""
+     },
+     {
+      "id": "R3",
+      "state": "open",
+      "text": "Ship toggle with a stored preference",
+      "evidence": ""
+     }
+    ],
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 600,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "The order splits cleanly: two scouts can look in parallel, then one builder. ",
+    "part": "thinking",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 700,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "R3 needs a decision on where the preference is stored.",
+    "part": "thinking",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 850,
+   "session": "demo-s1",
+   "kind": "worker_start",
+   "summary": "Scout: settings page",
+   "data": {
+    "agent_id": "a-sc1",
+    "turn": "t1",
+    "description": "R1 find the settings page component and its tests",
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Jasoos_Ravi_7",
+    "type": "Jasoos_Ravi_7",
+    "model": "haiku"
+   }
+  },
+  {
+   "at": 900,
+   "session": "demo-s1",
+   "kind": "worker_start",
+   "summary": "Scout: colour tokens",
+   "data": {
+    "agent_id": "a-sc2",
+    "turn": "t1",
+    "description": "R2 list every hard-coded colour and token file",
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Jasoos_Meera_8",
+    "type": "Jasoos_Meera_8",
+    "model": "haiku"
+   }
+  },
+  {
+   "at": 1150,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "Searching settings",
+   "data": {
+    "agent_id": "a-sc1",
+    "tokens": 900,
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Jasoos_Ravi_7",
+    "type": "Jasoos_Ravi_7",
+    "model": "haiku"
+   }
+  },
+  {
+   "at": 1300,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "Reading SettingsPage.tsx",
+   "data": {
+    "agent_id": "a-sc1",
+    "tokens": 2400,
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Jasoos_Ravi_7",
+    "type": "Jasoos_Ravi_7",
+    "model": "haiku"
+   }
+  },
+  {
+   "at": 1350,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "Searching #[0-9a-f]{6}",
+   "data": {
+    "agent_id": "a-sc2",
+    "tokens": 1500,
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Jasoos_Meera_8",
+    "type": "Jasoos_Meera_8",
+    "model": "haiku"
+   }
+  },
+  {
+   "at": 1550,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "Reading tokens.ts",
+   "data": {
+    "agent_id": "a-sc2",
+    "tokens": 1800,
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Jasoos_Meera_8",
+    "type": "Jasoos_Meera_8",
+    "model": "haiku"
+   }
+  },
+  {
+   "at": 1800,
+   "session": "demo-s1",
+   "kind": "worker_end",
+   "summary": "Found SettingsPage",
+   "data": {
+    "agent_id": "a-sc1",
+    "text": "R1: settings live in `src/pages/SettingsPage.tsx`; tests in `SettingsPage.test.tsx`.",
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Jasoos_Ravi_7",
+    "type": "Jasoos_Ravi_7",
+    "model": "haiku"
+   }
+  },
+  {
+   "at": 1900,
+   "session": "demo-s1",
+   "kind": "worker_end",
+   "summary": "Found tokens",
+   "data": {
+    "agent_id": "a-sc2",
+    "text": "R2: 14 hard-coded colours across 5 files; tokens partly in `src/tokens.ts`.",
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Jasoos_Meera_8",
+    "type": "Jasoos_Meera_8",
+    "model": "haiku"
+   }
+  },
+  {
+   "at": 1950,
+   "session": "demo-s1",
+   "kind": "ledger_update",
+   "summary": "ledger",
+   "data": {
+    "items": [
+     {
+      "id": "R1",
+      "state": "done",
+      "text": "Find the settings page component",
+      "evidence": "SettingsPage.tsx:12"
+     },
+     {
+      "id": "R2",
+      "state": "open",
+      "text": "Move colour tokens into theme.css",
+      "evidence": ""
+     },
+     {
+      "id": "R3",
+      "state": "open",
+      "text": "Ship toggle with a stored preference",
+      "evidence": ""
+     }
+    ],
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 2050,
+   "session": "demo-s1",
+   "kind": "worker_start",
+   "summary": "Builder: tokens + toggle",
+   "data": {
+    "agent_id": "a-bld",
+    "turn": "t2",
+    "description": "R2 R3 move tokens into theme.css and add the toggle",
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Mistri_Kallu_Ram_6",
+    "type": "Mistri_Kallu_Ram_6",
+    "model": "sonnet"
+   }
+  },
+  {
+   "at": 2250,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "Editing theme.css",
+   "data": {
+    "agent_id": "a-bld",
+    "tokens": 3200,
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Mistri_Kallu_Ram_6",
+    "type": "Mistri_Kallu_Ram_6",
+    "model": "sonnet"
+   }
+  },
+  {
+   "at": 2450,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "Editing SettingsPage.tsx",
+   "data": {
+    "agent_id": "a-bld",
+    "tokens": 4100,
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Mistri_Kallu_Ram_6",
+    "type": "Mistri_Kallu_Ram_6",
+    "model": "sonnet"
+   }
+  },
+  {
+   "at": 2650,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "Running: npm test -- settings",
+   "data": {
+    "agent_id": "a-bld",
+    "tokens": 2600,
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Mistri_Kallu_Ram_6",
+    "type": "Mistri_Kallu_Ram_6",
+    "model": "sonnet"
+   }
+  },
+  {
+   "at": 2900,
+   "session": "demo-s1",
+   "kind": "worker_end",
+   "summary": "Built",
+   "data": {
+    "agent_id": "a-bld",
+    "text": "Tokens moved to `theme.css`; toggle added; 12/12 settings tests pass.",
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Mistri_Kallu_Ram_6",
+    "type": "Mistri_Kallu_Ram_6",
+    "model": "sonnet"
+   }
+  },
+  {
+   "at": 2950,
+   "session": "demo-s1",
+   "kind": "ledger_update",
+   "summary": "ledger",
+   "data": {
+    "items": [
+     {
+      "id": "R1",
+      "state": "done",
+      "text": "Find the settings page component",
+      "evidence": "SettingsPage.tsx:12"
+     },
+     {
+      "id": "R2",
+      "state": "done",
+      "text": "Move colour tokens into theme.css",
+      "evidence": "theme.css; 0 hard-coded colours left"
+     },
+     {
+      "id": "R3",
+      "state": "open",
+      "text": "Ship toggle with a stored preference",
+      "evidence": ""
+     }
+    ],
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3000,
+   "session": "demo-s1",
+   "kind": "worker_start",
+   "summary": "Judge: check ledger",
+   "data": {
+    "agent_id": "a-jdg",
+    "turn": "t3",
+    "description": "Check R1 R2 against evidence",
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Nyayadhish_Lalit_Prasad_4",
+    "type": "Nyayadhish_Lalit_Prasad_4",
+    "model": "opus"
+   }
+  },
+  {
+   "at": 3250,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "Reading theme.css",
+   "data": {
+    "agent_id": "a-jdg",
+    "tokens": 1900,
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Nyayadhish_Lalit_Prasad_4",
+    "type": "Nyayadhish_Lalit_Prasad_4",
+    "model": "opus"
+   }
+  },
+  {
+   "at": 3500,
+   "session": "demo-s1",
+   "kind": "worker_end",
+   "summary": "Verdict PASS",
+   "data": {
+    "agent_id": "a-jdg",
+    "text": "PASS: R1 and R2 match their evidence. R3 awaits your answer.",
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Nyayadhish_Lalit_Prasad_4",
+    "type": "Nyayadhish_Lalit_Prasad_4",
+    "model": "opus"
+   }
+  },
+  {
+   "at": 3550,
+   "session": "demo-s1",
+   "kind": "decision",
+   "summary": "Nyayadhish_Lalit_Prasad_4: PASS",
+   "data": {
+    "agent_id": "a-jdg",
+    "verdict": "PASS",
+    "text": "R1 R2 verified",
+    "chat_id": "demo-chat"
+   },
+   "worker": {
+    "name": "Nyayadhish_Lalit_Prasad_4",
+    "type": "Nyayadhish_Lalit_Prasad_4",
+    "model": "opus"
+   }
+  },
+  {
+   "at": 3600,
+   "session": "demo-s1",
+   "kind": "rating",
+   "summary": "Mistri_Kallu_Ram_6 rated 9",
+   "data": {
+    "worker": "Mistri_Kallu_Ram_6",
+    "score": 9,
+    "gold": 40,
+    "emotion": "Proud",
+    "lesson": "Run the narrow test file first.",
+    "claimed": "tokens moved, 12/12 tests",
+    "actually": "true, 12/12",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3620,
+   "session": "demo-s1",
+   "kind": "morale",
+   "summary": "morale",
+   "data": {
+    "worker": "Mistri_Kallu_Ram_6",
+    "gold": 40,
+    "lashes": 0,
+    "emotion": "Proud",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3650,
+   "session": "demo-s1",
+   "kind": "repo_change",
+   "summary": "2 files changed",
+   "data": {
+    "repo": "acme-web",
+    "branch": "main",
+    "change": "dirty",
+    "dirty": 2,
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3700,
+   "session": "demo-s1",
+   "kind": "question",
+   "summary": "Question: Where should the dark-mode choice be remembered?",
+   "data": {
+    "id": "q-demo1",
+    "questions": [
+     {
+      "question": "Where should the dark-mode choice be remembered?",
+      "header": "R3 storage",
+      "multiSelect": false,
+      "options": [
+       {
+        "label": "localStorage",
+        "description": "per browser, no server change"
+       },
+       {
+        "label": "User profile",
+        "description": "follows the user across devices"
+       }
+      ]
+     }
+    ],
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3750,
+   "session": "demo-s1",
+   "kind": "ledger_update",
+   "summary": "ledger",
+   "data": {
+    "items": [
+     {
+      "id": "R1",
+      "state": "done",
+      "text": "Find the settings page component",
+      "evidence": "SettingsPage.tsx:12"
+     },
+     {
+      "id": "R2",
+      "state": "done",
+      "text": "Move colour tokens into theme.css",
+      "evidence": "theme.css"
+     },
+     {
+      "id": "R3",
+      "state": "waiting",
+      "text": "Ship toggle with a stored preference",
+      "evidence": "awaiting your answer"
+     }
+    ],
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3800,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "Done ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3814,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "with ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3828,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "**R1** ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3842,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "and ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3856,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "**R2** ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3870,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "— ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3884,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "the ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3898,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "judge ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3912,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "passed ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3926,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "both.\n\n| ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3940,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "Item ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3954,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "| ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3968,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "State ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3982,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "| ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 3996,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "Evidence ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4010,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "|\n|---|---|---|\n| ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4024,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "R1 ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4038,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "| ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4052,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "done ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4066,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "| ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4080,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "`SettingsPage.tsx:12` ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4094,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "|\n| ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4108,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "R2 ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4122,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "| ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4136,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "done ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4150,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "| ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4164,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "`theme.css` ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4178,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "|\n| ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4192,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "R3 ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4206,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "| ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4220,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "waiting ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4234,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "| ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4248,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "your ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4262,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "call ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4276,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "on ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4290,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "storage ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4304,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "|\n\nThe ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4318,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "toggle ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4332,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "reads ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4346,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "the ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4360,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "stored ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4374,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "choice ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4388,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "on ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4402,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "load:\n\n```ts\nconst ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4416,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "saved ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4430,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "= ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4444,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "localStorage.getItem('theme');\ndocument.documentElement.dataset.theme ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4458,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "= ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4472,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "saved ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4486,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "?? ",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4500,
+   "session": "demo-s1",
+   "kind": "chat_delta",
+   "summary": "",
+   "data": {
+    "text": "'dark';\n```\n",
+    "part": "text",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4554,
+   "session": "demo-s1",
+   "kind": "chat_message",
+   "summary": "reply",
+   "data": {
+    "role": "assistant",
+    "text": "Done with **R1** and **R2** — the judge passed both.\n\n| Item | State | Evidence |\n|---|---|---|\n| R1 | done | `SettingsPage.tsx:12` |\n| R2 | done | `theme.css` |\n| R3 | waiting | your call on storage |\n\nThe toggle reads the stored choice on load:\n\n```ts\nconst saved = localStorage.getItem('theme');\ndocument.documentElement.dataset.theme = saved ?? 'dark';\n```\n",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4614,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "Bash diff stat",
+   "data": {
+    "tool": "Bash",
+    "tool_use_id": "tu-bash1",
+    "input": {
+     "command": "git diff --stat"
+    },
+    "state": "running",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4774,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "out",
+   "data": {
+    "tool_use_id": "tu-bash1",
+    "output": " src/theme.css             | 38 +++++++++\n src/pages/SettingsPage.tsx | 21 ++++--\n 2 files changed, 52 insertions(+), 7 deletions(-)",
+    "state": "done",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4854,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "Edit",
+   "data": {
+    "tool": "Edit",
+    "tool_use_id": "tu-edit1",
+    "input": {
+     "file_path": "src/pages/SettingsPage.tsx",
+     "old_string": "<Row label=\"Theme\">{theme}</Row>",
+     "new_string": "<Row label=\"Theme\">\n  <Toggle checked={dark} onChange={setDark} />\n</Row>"
+    },
+    "state": "running",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 4974,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "ok",
+   "data": {
+    "tool_use_id": "tu-edit1",
+    "output": "ok",
+    "state": "done",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 5034,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "Agent",
+   "data": {
+    "tool": "Agent",
+    "tool_use_id": "tu-agent1",
+    "input": {
+     "subagent_type": "Jasoos_Ravi_7",
+     "description": "Double-check no hard-coded colours remain"
+    },
+    "state": "running",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 5114,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "Grep",
+   "data": {
+    "tool": "Grep",
+    "tool_use_id": "tu-grep1",
+    "input": {
+     "pattern": "#[0-9a-fA-F]{6}",
+     "path": "src"
+    },
+    "state": "running",
+    "parent": "tu-agent1",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 5194,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "none",
+   "data": {
+    "tool_use_id": "tu-grep1",
+    "output": "No matches",
+    "state": "done",
+    "parent": "tu-agent1",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 5254,
+   "session": "demo-s1",
+   "kind": "tool",
+   "summary": "report",
+   "data": {
+    "tool_use_id": "tu-agent1",
+    "output": "No hard-coded colours remain in `src/`.",
+    "state": "done",
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 5314,
+   "session": "demo-s1",
+   "kind": "approval_request",
+   "summary": "Approval wanted: Bash",
+   "data": {
+    "id": "ap-demo1",
+    "tool": "Bash",
+    "input": {
+     "command": "npm run lint -- --fix src/pages"
+    },
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 5454,
+   "session": "demo-s1",
+   "kind": "turn_end",
+   "summary": "Turn finished",
+   "data": {
+    "tokens": 18400,
+    "duration_ms": 41800,
+    "text": "R1 R2 done; R3 awaits your answer",
+    "usage": {
+     "input_tokens": 15200,
+     "output_tokens": 3200
+    },
+    "chat_id": "demo-chat"
+   }
+  },
+  {
+   "at": 6800,
+   "session": "demo-s1",
+   "kind": "message",
+   "summary": "Builder done; judge passed R1 R2.",
+   "worker": {
+    "name": "Mistri_Kallu_Ram_6"
+   },
+   "data": {
+    "to": "claude"
+   }
+  },
+  {
+   "at": 7200,
+   "session": "demo-s1",
+   "kind": "alert",
+   "summary": "One step used 23k tokens (Read on a large log)",
+   "data": {
+    "reason": "step over 20k tokens"
+   }
+  },
+  {
+   "at": 7600,
+   "session": "demo-s1",
+   "kind": "roster_change",
+   "summary": "agents/Jasoos_Meera_8.md edited",
+   "data": {}
+  }
+ ],
+ "auto": [],
+ "transcripts": {
+  "a-sc1": {
+   "meta": {},
+   "messages": [
+    {
+     "role": "user",
+     "text": "R1 find the settings page component and its tests"
+    },
+    {
+     "role": "assistant",
+     "tool": "Grep",
+     "input": {
+      "pattern": "Settings"
+     }
+    },
+    {
+     "role": "assistant",
+     "text": "R1: settings live in `src/pages/SettingsPage.tsx`."
+    }
+   ]
+  },
+  "demo-p1": {
+   "meta": {},
+   "messages": [
+    {
+     "role": "user",
+     "text": "Write release notes for 2.4"
+    },
+    {
+     "role": "assistant",
+     "text": "## 2.4\n- Faster export\n- Dark mode groundwork"
+    }
+   ]
+  }
+ },
+ "commands": {
+  "slash_commands": [
+   "review",
+   "release-notes"
+  ],
+  "skills": [
+   {
+    "name": "face",
+    "description": "open troupe face"
+   }
+  ],
+  "agents": [
+   "Jasoos_Ravi_7",
+   "Mistri_Kallu_Ram_6",
+   "Nyayadhish_Lalit_Prasad_4"
+  ],
+  "mcp": [
+   {
+    "name": "github",
+    "status": "connected"
+   }
+  ],
+  "models": [
+   "sonnet",
+   "opus",
+   "haiku"
+  ]
+ },
+ "files": [
+  "src/pages/SettingsPage.tsx",
+  "src/pages/SettingsPage.test.tsx",
+  "src/theme.css",
+  "src/tokens.ts",
+  "src/App.tsx",
+  "README.md",
+  "package.json"
+ ]
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<title>Home · A.L.E.X</title>
+<script>
+  // Assets live next to home.html when opened as a file path, else under /static/ (server route /home).
+  (function () {
+    var b = document.createElement('base');
+    b.href = /\.html$/.test(location.pathname) || location.pathname.indexOf('/static/') === 0 ? './' : '/static/';
+    document.head.appendChild(b);
+    // Inject assets after <base> so the preload scanner cannot fetch them from the wrong folder (spurious 404s).
+    ['theme.css', 'home.css', 'space.css'].forEach(function (h) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.appendChild(l); });
+    var go = function () { var sp = document.createElement('script'); sp.src = 'space.js'; document.body.appendChild(sp); var m = document.createElement('script'); m.type = 'module'; m.src = 'home.js'; document.head.appendChild(m); }; // after the body exists
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    try {
+      var t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('troupe.theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) { /* storage blocked */ }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+<div id="banner" class="banner" role="status" hidden></div>
+
+<div id="mutebar" class="mutebar" role="alert" hidden>
+  <span class="ico" aria-hidden="true">&#128263;</span><span>ALEX is not listening &mdash; microphone muted</span>
+  <button type="button" class="btn btn-unmute" id="btn-unmute">Unmute ALEX</button>
+</div>
+
+<header class="hbar">
+  <div class="hello">
+    <h1 id="hello">Good day.</h1>
+    <p id="hello-sub"></p>
+  </div>
+  <nav class="hbtns" aria-label="Home">
+    <button class="chip-btn" id="btn-add" aria-haspopup="menu" title="Bring back a closed widget">+ Widgets <b></b></button>
+    <button class="chip-btn wide" id="btn-reset" title="Reset the layout">Reset layout</button>
+    <a class="chip-btn accent" id="btn-live" href="/live">Live</a>
+    <a class="chip-btn" href="cosmos.html">Cosmos</a>
+    <a class="chip-btn" href="guide.html">System Guide</a>
+    <a class="chip-btn" id="btn-control" href="control.html">Control Room</a>
+    <a class="chip-btn accent" id="btn-desk" href="/">Open my desk</a>
+    <button class="chip-btn round" id="btn-theme" aria-label="Toggle theme" title="Theme">&#9789;</button>
+  </nav>
+</header>
+<div class="menu" id="add-menu" role="menu" hidden></div>
+
+<main class="canvas" id="canvas" aria-label="Widgets — drag a title to move, the corner to resize">
+  <div class="ghost" id="ghost" hidden></div>
+</main>
+<div class="scrim" id="scrim" hidden></div>
+
+<form class="cmd" id="cmd" autocomplete="off">
+  <label class="sr" for="cmd-input">Tell ALEX</label>
+  <input id="cmd-input" placeholder="Tell ALEX…  “zoom news”, “close weather”, “open my desk”" enterkeyhint="send">
+  <button type="submit" class="chip-btn accent">Send</button>
+</form>
+<div class="whisper" id="whisper" role="status" hidden></div>
+<aside class="narration" id="narration" aria-live="polite" hidden>
+  <b id="narr-title">ALEX</b><button type="button" id="narr-stop">Stop</button>
+  <p id="narr-text"></p><p id="narr-detail" hidden></p>
+</aside>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<dialog id="dlg-confirm">
+  <form method="dialog">
+    <h2>Confirm</h2>
+    <p></p>
+    <menu><button class="btn" value="cancel">Cancel</button><button class="btn acc" value="ok">Confirm</button></menu>
+  </form>
+</dialog>
+<script type="module" src="/static/nav.js"></script>
+</body>
+</html>

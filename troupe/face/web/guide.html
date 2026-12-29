@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<title>System Guide · A.L.E.X</title>
+<script>
+  (function () {
+    var b = document.createElement('base');
+    b.href = /\.html$/.test(location.pathname) || location.pathname.indexOf('/static/') === 0 ? './' : '/static/';
+    document.head.appendChild(b);
+    // Inject assets after <base> so the preload scanner cannot fetch them from the wrong folder (spurious 404s).
+    ['theme.css', 'guide.css', 'space.css'].forEach(function (h) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.appendChild(l); });
+    var go = function () { var sp = document.createElement('script'); sp.src = 'space.js'; document.body.appendChild(sp); var m = document.createElement('script'); m.type = 'module'; m.src = 'guide.js'; document.head.appendChild(m); }; // after the body exists
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    try {
+      var t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('troupe.theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) { /* storage blocked */ }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top">
+  <a href="/home" class="brand" aria-label="Back to ALEX Home"><span class="mark">A</span><span>A.L.E.X <b>System Guide</b></span></a>
+  <nav aria-label="Guide links"><a href="/home">Home</a><a href="/">Face Desk</a><button id="theme" type="button" aria-label="Toggle theme">☀</button></nav>
+</header>
+<div id="banner" role="status" class="banner" hidden></div>
+<div class="layout">
+  <aside class="toc" aria-label="Guide sections">
+    <div class="toc-intro"><span class="eyebrow">Your architecture map</span><h2>Learn the system</h2><p>Follow an action, inspect its files, then save questions as you learn.</p></div>
+    <nav id="toc-links"></nav>
+    <div class="toc-foot"><strong>No background model calls</strong><p>Reading, searching and local questions use zero model tokens. A deeper Claude answer is a separate click.</p></div>
+  </aside>
+  <main id="guide-main" tabindex="-1">
+    <section class="hero" id="start"><div><span class="eyebrow">End-to-end, source linked</span><h1>How your system actually works</h1><p>From the microphone to Python, SQLite, the agent CLI, live events and the screen. Read in order or jump straight to a flow.</p></div><div class="hero-badges"><span>Python + JS</span><span>SQLite WAL</span><span>SSE + JSONL</span><span>Vosk + Piper</span></div></section>
+    <section class="panel" id="stack-panel"><div class="heading"><div><span class="eyebrow">01 · Building blocks</span><h2>Tech stack and data shapes</h2></div><button class="text-button speak" data-speak-target="stack-list">▶ Hear this</button></div><div id="stack-list" class="stack-grid"></div><div class="types"><code>audio: bytes (PCM s16le, 16 kHz)</code><code>event: {id:int, kind:str, data:object}</code><code>bus row: SQLite dict with integer id</code><code>widget: JSON object keyed by widget</code></div></section>
+    <section class="panel" id="flows-panel"><div class="heading"><div><span class="eyebrow">02 · Action traces</span><h2>Which action calls which file?</h2></div></div><div class="flow-tabs" id="flow-tabs" role="tablist" aria-label="System flows"></div><div id="flow-view" class="flow-view" aria-live="polite"></div></section>
+    <section class="panel" id="lessons-panel"><div class="heading"><div><span class="eyebrow">03 · In-depth lessons</span><h2>Understand every boundary</h2></div></div><div id="lessons"></div></section>
+    <section class="panel" id="files-panel"><div class="heading"><div><span class="eyebrow">04 · Source atlas</span><h2>File by file</h2></div><span id="file-count" class="count"></span></div><label class="search-label" for="file-search">Find a file or responsibility</label><input id="file-search" class="search" placeholder="Try ears.py, hook, weather, JSON-RPC…" autocomplete="off"><div id="file-groups"></div></section>
+    <section class="panel" id="faq-panel"><div class="heading"><div><span class="eyebrow">05 · Quick checks</span><h2>Questions senior developers ask</h2></div></div><div id="faq"></div></section>
+    <section class="panel" id="source-panel"><div class="heading"><div><span class="eyebrow">06 · Inspect the actual code</span><h2 id="source-title">Choose a file above</h2></div><button id="source-speak" class="text-button" type="button" hidden>▶ Hear selection</button></div><p id="source-hint">Click any source file. You can highlight code or documentation and ask about that exact text.</p><pre id="source-code" class="source-code" tabindex="0"></pre></section>
+  </main>
+  <aside class="questions" aria-label="System questions and saved knowledge">
+    <div class="question-head"><span class="eyebrow">Your learning notebook</span><h2>Ask about the system</h2><p>Local answers cite this source atlas. They are saved here for your next visit.</p></div>
+    <form id="ask-form"><label for="question">Your question</label><textarea id="question" rows="3" placeholder="How does Alex turn microphone samples into a wake event?"></textarea><div id="selection-box" class="selection-box" hidden><div><strong>Selected text</strong><button id="clear-selection" type="button" aria-label="Clear selected text">×</button></div><blockquote id="selection-text"></blockquote></div><button class="ask-button" type="submit">Ask locally · 0 tokens</button></form>
+    <div id="ask-status" class="ask-status" role="status"></div>
+    <div class="knowledge-head"><h3>Saved knowledge</h3><span id="knowledge-count"></span></div>
+    <div id="knowledge" class="knowledge"></div>
+  </aside>
+</div>
+<div class="selection-action" id="selection-action" hidden><button type="button" id="ask-selection">Ask about selection</button><button type="button" id="hear-selection">▶ Hear selection</button></div>
+<div class="speech-controls" id="speech-controls" hidden><span>ALEX is speaking locally</span><button id="stop-speech" type="button">Stop</button></div>
+<script type="module" src="/static/nav.js"></script>
+</body>
+</html>

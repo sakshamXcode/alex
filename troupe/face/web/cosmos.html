@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<title>Cosmos · A.L.E.X</title>
+<script>
+  // Assets live next to cosmos.html when opened as a file path, else under /static/ (server route /control).
+  (function () {
+    var b = document.createElement('base');
+    b.href = /\.html$/.test(location.pathname) || location.pathname.indexOf('/static/') === 0 ? './' : '/static/';
+    document.head.appendChild(b);
+    // Inject assets after <base> so the preload scanner cannot fetch them from the wrong folder (spurious 404s).
+    ['theme.css', 'home.css', 'space.css', 'cosmos.css'].forEach(function (h) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = h; document.head.appendChild(l); });
+    var go = function () { var sp = document.createElement('script'); sp.src = 'space.js'; document.body.appendChild(sp); var m = document.createElement('script'); m.type = 'module'; m.src = 'cosmos.js'; document.head.appendChild(m); }; // after the body exists
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    try {
+      var t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('troupe.theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) { /* storage blocked */ }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+<div id="banner" class="banner" role="status" hidden></div>
+<header class="hbar">
+  <div class="hello"><h1>Cosmos <b>&middot;</b> the ALEX ecosystem</h1><p id="cs-sub">ALEX is the sun. Everything else orbits him.</p></div>
+  <nav class="hbtns" aria-label="Cosmos">
+    <a class="chip-btn" href="home.html">&#8592; Home</a>
+    <a class="chip-btn" href="control.html">Control Room</a>
+    <a class="chip-btn wide" id="btn-desk" href="/">Desk</a>
+    <button class="chip-btn round" id="btn-theme" aria-label="Toggle theme" title="Theme">&#9789;</button>
+  </nav>
+</header>
+<main class="cosmos" id="cosmos">
+  <div class="stage" id="stage" aria-label="Solar system of ALEX parts"></div>
+  <aside class="info glass" id="info" aria-live="polite"><h2>Pick a world</h2><p>Each planet is a Home widget. Stations on the outer ring are pages. Moons around Agents are your OGAT suits. The belt is your code repos.</p></aside>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<dialog id="dlg-confirm"><form method="dialog"><h2>Confirm</h2><p></p><menu><button class="btn" value="cancel">Cancel</button><button class="btn acc" value="ok">Confirm</button></menu></form></dialog>
+<script type="module" src="/static/nav.js"></script>
+</body>
+</html>

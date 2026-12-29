@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.troupe/runs/
+.troupe/state/
+.troupe/scrub_terms.txt
+*.bak-*
+.scratch/
+.claude/settings.local.json
+.mcp.json
+.gemini/settings.json
+.pytest_cache/

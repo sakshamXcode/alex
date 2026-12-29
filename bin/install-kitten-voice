@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Install the tested offline KittenTTS Micro voice under ~/.troupe/alex.
+
+Only prebuilt Python wheels are installed. No coding-model or paid API is used.
+"""
+import hashlib
+import os
+from pathlib import Path
+import subprocess
+import sys
+import urllib.request
+import venv
+
+
+MODEL = "https://huggingface.co/KittenML/kitten-tts-micro-0.8/resolve/main/"
+WHEEL = "https://github.com/KittenML/KittenTTS/releases/download/0.8/kittentts-0.8.0-py3-none-any.whl"
+FILES = {
+    "config.json": "1f0bd2208348f9211cb0da64fcd1536eb28228571cc6b09e767eb6e203a0a532",
+    "kitten_tts_micro_v0_8.onnx": "95481626fee1ba70ce683e69c534fc7cb38433c46ce42d3abbeafb4b9f1a4123",
+    "voices.npz": "112710c1be8ad0e967c190fb0fd95cbe5848ec4791b93209f20b28b7da20dac1",
+}
+
+
+def digest(path):
+    sha = hashlib.sha256()
+    with path.open("rb") as fh:
+        for block in iter(lambda: fh.read(1024 * 1024), b""):
+            sha.update(block)
+    return sha.hexdigest()
+
+
+def main():
+    if sys.version_info < (3, 10):
+        raise SystemExit("KittenTTS requires Python 3.10 or newer")
+    root = Path(os.environ.get("TROUPE_HOME") or Path.home() / ".troupe") / "alex"
+    runtime = root / "kitten-runtime"
+    model_dir = root / "kitten-micro"
+    model_dir.mkdir(parents=True, exist_ok=True)
+    python = runtime / "bin" / "python"
+    if not python.exists():
+        venv.EnvBuilder(with_pip=True).create(runtime)
+    check = subprocess.run([str(python), "-c",
+                            "import kittentts.onnx_model, phonemizer, espeakng_loader"],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if check.returncode:
+        subprocess.run([str(python), "-m", "pip", "install", "--only-binary=:all:", "--no-compile",
+                        WHEEL, "phonemizer==3.6.0", "espeakng-loader==0.2.4",
+                        "onnxruntime==1.23.2", "numpy==2.2.6", "soundfile==0.14.0"], check=True)
+
+    for name, expected in FILES.items():
+        path = model_dir / name
+        if path.exists() and digest(path) == expected:
+            continue
+        temp = model_dir / (name + ".part")
+        request = urllib.request.Request(MODEL + name, headers={"User-Agent": "troupe-alex-voice/1"})
+        try:
+            with urllib.request.urlopen(request, timeout=60) as source, temp.open("wb") as dest:
+                for block in iter(lambda: source.read(1024 * 1024), b""):
+                    dest.write(block)
+            if digest(temp) != expected:
+                raise RuntimeError(f"{name}: download did not match the tested model")
+            os.replace(temp, path)
+        finally:
+            temp.unlink(missing_ok=True)
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from troupe.alex import settings
+    for key, value in (("kitten_python", str(python)),
+                       ("kitten_model_dir", str(model_dir)),
+                       ("kitten_voice", "bruno"), ("kitten_speed", 1.1),
+                       ("tts_engine", "kitten")):
+        settings.set_value(key, value)
+    print(f"ALEX voice: KittenTTS Micro Bruno, local model at {model_dir}")
+
+
+if __name__ == "__main__":
+    main()

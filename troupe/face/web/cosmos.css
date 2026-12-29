@@ -1,0 +1,26 @@
+/* Cosmos — orrery of the ALEX ecosystem. Pure CSS orbits; labels counter-rotate so they stay upright. */
+.cosmos { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--gap); padding: 14px var(--pad-x) 40px; max-width: 1800px; margin: 0 auto; }
+@media (max-width: 980px) { .cosmos { grid-template-columns: 1fr; } }
+.stage { position: relative; aspect-ratio: 1; width: min(100%, calc(100vh - 130px)); margin: 0 auto; --u: calc(min(100vw - 40px, 100vh - 130px) / 2); }
+.glass { background: linear-gradient(160deg, rgba(20, 28, 66, .78), rgba(6, 9, 26, .82)); border: 1px solid var(--line); border-radius: var(--r-panel); backdrop-filter: blur(14px); padding: 16px 20px; align-self: start; }
+.info h2 { margin: 0 0 8px; font-size: 1em; text-transform: uppercase; letter-spacing: .12em; } .info p { margin: 6px 0; color: var(--muted); font-size: .9em; line-height: 1.5; }
+.info .chip-btn { margin-top: 10px; } .info .moons { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; } .info .moons span { font-size: .72em; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; }
+.sun { position: absolute; left: 50%; top: 50%; width: 15%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 6px solid #d6e0fb; z-index: 5; cursor: pointer;
+  background: radial-gradient(ellipse 34% 22% at 32% 24%, rgba(255, 255, 255, .35), transparent 70%), radial-gradient(circle at 50% 50%, #ffe9a8, #ff9d4d 55%, #7a2a08 100%); box-shadow: 0 0 60px 14px rgba(255, 170, 70, .55), inset 0 0 24px rgba(255, 255, 255, .35); animation: sunpulse 4s ease-in-out infinite; }
+.sun b { position: absolute; inset: 0; display: grid; place-items: center; font: 800 clamp(11px, 1.3vw, 20px) var(--font-display); color: #3a1200; letter-spacing: .12em; }
+@keyframes sunpulse { 50% { box-shadow: 0 0 90px 24px rgba(255, 170, 70, .7), inset 0 0 24px rgba(255, 255, 255, .35); } }
+.ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; border: 1px dashed rgba(140, 170, 255, .2); transform: translate(-50%, -50%); pointer-events: none; }
+.orbit { position: absolute; left: 50%; top: 50%; width: 0; height: 0; animation: orbit var(--per) linear infinite; animation-delay: var(--off, 0s); }
+@keyframes orbit { to { transform: rotate(360deg); } }
+.pn { position: absolute; left: calc(var(--r) * var(--u)); top: 0; width: var(--sz); height: var(--sz); margin: calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2); border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  background: var(--planet); box-shadow: inset calc(var(--sz) * -.22) calc(var(--sz) * -.16) calc(var(--sz) * .3) rgba(0, 0, 0, .6), 0 0 18px var(--pglow, rgba(140, 170, 255, .4)); animation: orbit var(--per) linear infinite reverse; animation-delay: var(--off, 0s); transition: filter .2s; }
+.pn:hover, .pn.on { filter: brightness(1.3); box-shadow: inset calc(var(--sz) * -.22) calc(var(--sz) * -.16) calc(var(--sz) * .3) rgba(0, 0, 0, .6), 0 0 34px var(--pglow, #8cf), 0 0 0 3px rgba(255, 255, 255, .55); }
+.pn span { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px; white-space: nowrap; font: 600 10px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: #cfe0ff; text-shadow: 0 0 6px #000; pointer-events: none; }
+.pn[data-id="mail"] { border-radius: 0; background: radial-gradient(ellipse 50% 13% at 50% 52%, transparent 63%, rgba(236, 208, 150, .95) 65% 96%, transparent 100%), radial-gradient(circle calc(var(--sz) * .3) at 50% 50%, #fff0c8, #d9b36b 55%, #6b4a1c 92%, transparent 100%); box-shadow: none; filter: drop-shadow(0 0 8px rgba(240, 200, 120, .5)); }
+.pn.station { border-radius: 8px; background: linear-gradient(135deg, #cfe0ff, #5a73c0); box-shadow: 0 0 16px rgba(120, 170, 255, .7); }
+.pn.station::before, .pn.station::after { content: ""; position: absolute; top: 30%; width: 70%; height: 40%; background: linear-gradient(90deg, #2a8be0, #5d4fd1); border-radius: 2px; }
+.pn.station::before { right: 100%; margin-right: 2px; } .pn.station::after { left: 100%; margin-left: 2px; }
+.moon { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #dfe8ff; box-shadow: 0 0 8px rgba(180, 210, 255, .8); left: 50%; top: 50%; margin: -3.5px; animation: orbit var(--per) linear infinite; animation-delay: var(--off); transform-origin: 0 0; }
+.moon i { position: absolute; left: var(--mr); top: 0; width: 7px; height: 7px; border-radius: 50%; background: #dfe8ff; box-shadow: 0 0 8px rgba(180, 210, 255, .8); }
+.belt i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #b8c4e6; opacity: .75; }
+@media (prefers-reduced-motion: reduce) { .orbit, .pn, .moon, .sun { animation: none; } }

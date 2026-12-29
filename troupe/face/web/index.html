@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<title>troupe face</title>
+<script>
+  // Assets live next to index.html when opened as a file path, else under /static/ (server route).
+  (function () {
+    var b = document.createElement('base');
+    b.href = /\.html$/.test(location.pathname) || location.pathname.indexOf('/static/') === 0 ? './' : '/static/';
+    document.head.appendChild(b);
+    try {
+      var t = localStorage.getItem('troupe.theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) { /* storage blocked */ }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/styles.css">
+<script type="module" src="/static/app.js"></script>
+</head>
+<body data-view="chat" data-pane="chat">
+<a class="skip" href="#composer-input">Skip to composer</a>
+
+<div id="banner" class="banner" role="status" hidden></div>
+
+<header class="topbar" role="banner">
+  <button class="icon-btn only-tablet" id="btn-rail" aria-label="Open sessions" title="Sessions">&#9776;</button>
+  <div class="logo" aria-label="troupe face">
+    <span class="logo-dot"></span><span class="logo-word">troupe<b>face</b></span>
+  </div>
+
+  <div class="ai-switch" aria-label="Active AI">
+    <span class="ai-opt" id="active-ai-label">Claude</span>
+  </div>
+
+  <button class="pill mode-pill" id="mode-pill" aria-haspopup="menu" aria-expanded="false" title="Permission mode">
+    <span class="mode-dot"></span><span id="mode-label">manual</span>
+  </button>
+
+  <button class="icon-btn only-phone" id="btn-more" aria-label="More options" aria-expanded="false" title="Options">&#8943;</button>
+
+  <div class="tb-extra" id="tb-extra">
+    <label class="picker"><span>model</span>
+      <select id="sel-model" aria-label="Model"></select>
+    </label>
+    <label class="picker"><span>effort</span>
+      <select id="sel-effort" aria-label="Effort">
+        <option value="">auto</option><option>low</option><option>medium</option><option>high</option><option>max</option>
+      </select>
+    </label>
+    <div class="spend" id="spend" title="Tokens this session (estimates)">
+      <span class="spend-label">spend</span>
+      <span class="spend-bar"><i id="spend-fill"></i></span>
+      <b id="spend-num">0</b>
+      <span class="spend-alert" id="spend-alert" hidden title="A single step passed 20k tokens">20k+</span>
+    </div>
+    <button type="button" class="btn btn-lemon" id="wait-chip" hidden title="A chat is waiting for your Allow / Deny">&#9888; <span id="wait-n">1</span> waiting on you</button>
+    <div class="decrees" id="decrees" aria-label="Today's decree"></div>
+  </div>
+
+  <div class="tb-right">
+    <a class="icon-btn" href="guide.html" style="text-decoration:none;color:inherit" aria-label="Open System Guide" title="System Guide">?</a>
+    <a class="icon-btn" id="btn-home" href="home.html" style="text-decoration:none;color:inherit" aria-label="Open Home" title="Home">&#8962;</a>
+    <button class="icon-btn" id="btn-theme" aria-label="Toggle theme" title="Theme">&#9789;</button>
+    <button class="icon-btn only-tablet" id="btn-court" aria-label="Open court panel" title="Court">&#9813;</button>
+  </div>
+</header>
+
+<div class="menu" id="mode-menu" role="menu" hidden>
+  <button role="menuitemradio" data-mode="manual">manual <small>asks before edits and commands</small></button>
+  <button role="menuitemradio" data-mode="acceptEdits">acceptEdits <small>edits go through, commands ask</small></button>
+  <button role="menuitemradio" data-mode="plan">plan <small>read and plan only</small></button>
+  <button role="menuitemradio" data-mode="auto">auto <small>classifier decides</small></button>
+  <button role="menuitemradio" data-mode="dontAsk">dontAsk <small>denies anything not pre-allowed</small></button>
+  <button role="menuitemradio" data-mode="bypassPermissions" class="danger">bypassPermissions <small>no prompts at all — needs confirm</small></button>
+</div>
+
+<main class="shell">
+  <aside class="rail drawer" id="rail" aria-label="Sessions">
+    <div class="rail-head">
+      <h2>Chats</h2>
+      <button class="btn btn-pink btn-sm" id="btn-new">+ New</button>
+    </div>
+    <label class="search">
+      <span aria-hidden="true">&#9906;</span>
+      <input id="rail-search" type="search" placeholder="Search title, repo, content" aria-label="Search chats">
+    </label>
+    <div class="rail-scroll">
+      <h3 class="rail-sec">Live <span class="count" id="live-count">0</span></h3>
+      <ul class="sess-list" id="live-list"></ul>
+      <h3 class="rail-sec">Past chats</h3>
+      <ul class="sess-list" id="past-list"></ul>
+      <h3 class="rail-sec">Codex threads</h3>
+      <ul class="sess-list" id="codex-list"></ul>
+    </div>
+  </aside>
+
+  <section class="stage" aria-label="Stage">
+    <div class="stage-tabs" role="tablist">
+      <button role="tab" data-view="chat" aria-selected="true">Chat</button>
+      <button role="tab" data-view="flow" aria-selected="false">Flow board</button>
+      <button role="tab" data-view="split" aria-selected="false">Split</button>
+      <span class="stage-title" id="stage-title">No chat open</span>
+      <button type="button" class="btn steps-toggle" id="btn-steps" aria-pressed="false" title="Show or hide the commands and tool steps behind each answer">⚙ Steps hidden</button>
+    </div>
+
+    <div class="stage-body">
+      <div class="chat-pane" id="chat-pane">
+        <div class="pins" id="pins" hidden></div>
+        <div class="chat-scroll" id="chat-scroll" aria-live="polite">
+          <div class="chat-empty" id="chat-empty">
+            <div class="hello-blob"></div>
+            <h1>What shall the troupe do?</h1>
+            <p>Type an order, press <kbd>/</kbd> for commands, <kbd>@</kbd> for files, or hold the orb to talk.</p>
+          </div>
+          <div class="chat-log" id="chat-log"></div>
+        </div>
+        <div class="dropzone" id="dropzone" hidden><span>Drop files to attach</span></div>
+        <form class="composer" id="composer" autocomplete="off">
+          <div class="queue" id="queue" hidden></div>
+          <div class="attach-row" id="attach-row" hidden></div>
+          <div class="palette" id="palette" role="listbox" hidden></div>
+          <div class="composer-box">
+            <button type="button" class="btn btn-pink" id="btn-continue" hidden title="Resume this chat here (a live one is forked)">&#9654; Continue here</button>
+            <button type="button" class="icon-btn" id="btn-attach" aria-label="Attach files" title="Attach">&#128206;</button>
+            <input type="file" id="file-input" multiple hidden>
+            <textarea id="composer-input" rows="1" placeholder="Give an order…" aria-label="Message"></textarea>
+            <button type="button" class="icon-btn" id="btn-mic" aria-label="Push to talk" title="Hold to talk">&#127908;</button>
+            <button type="submit" class="btn btn-pink send-btn" id="btn-send" aria-label="Send">Send</button>
+            <button type="button" class="btn btn-cherry send-btn" id="btn-stop" aria-label="Stop" hidden>Stop</button>
+          </div>
+          <div class="composer-hint" id="composer-hint">Enter sends · Shift+Enter new line · Esc stops</div>
+        </form>
+      </div>
+
+      <div class="flow-pane" id="flow-pane">
+        <div class="board-bar">
+          <select id="flow-session" aria-label="Filter by session"><option value="">All sessions</option></select>
+          <select id="flow-pick" aria-label="Flow"></select>
+          <div class="seg">
+            <button class="icon-btn icon-sm" id="z-out" aria-label="Zoom out">&minus;</button>
+            <button class="icon-btn icon-sm" id="z-in" aria-label="Zoom in">+</button>
+            <button class="btn btn-sm" id="z-fit">Fit</button>
+            <button class="btn btn-sm toggle" id="z-follow" aria-pressed="true">Follow live</button>
+            <button class="btn btn-sm toggle" id="z-history" aria-pressed="false">History</button>
+          </div>
+        </div>
+        <div class="board" id="board" tabindex="0" aria-label="Flow board">
+          <div class="board-world" id="board-world">
+            <svg class="edges" id="edges" aria-hidden="true"></svg>
+          </div>
+          <div class="board-empty" id="board-empty">No flow yet — give an order and workers appear here.</div>
+        </div>
+        <div class="minimap" id="minimap" aria-label="Flow overview — drag to scroll the board" hidden><span class="minimap-win" id="minimap-win"></span></div>
+        <div class="scrubber" id="scrubber" hidden>
+          <input type="date" id="hist-date" aria-label="History date">
+          <button class="icon-btn icon-sm" id="hist-play" aria-label="Play">&#9654;</button>
+          <div class="seg speeds" role="radiogroup" aria-label="Replay speed">
+            <button data-speed="1" aria-pressed="true">1×</button>
+            <button data-speed="4" aria-pressed="false">4×</button>
+            <button data-speed="16" aria-pressed="false">16×</button>
+          </div>
+          <input type="range" id="hist-range" min="0" max="0" value="0" aria-label="Replay position">
+          <span class="hist-pos" id="hist-pos">0 / 0</span>
+        </div>
+        <div class="repo-strip" id="repo-strip" aria-label="Repo changes"></div>
+      </div>
+    </div>
+
+    <div class="orb-wrap" id="orb-wrap">
+      <div class="orb-note" id="orb-note" hidden></div>
+      <canvas id="orb" width="120" height="120" aria-label="Voice orb — hold to talk" role="button" tabindex="0"></canvas>
+      <button class="orb-say" id="btn-say" aria-pressed="false" title="Read replies aloud">&#128266;</button>
+    </div>
+  </section>
+
+  <aside class="court drawer" id="court" aria-label="Court panel">
+    <div class="court-scroll">
+      <section class="panel tone-lemon">
+        <h2>Ledger <span class="count" id="ledger-count">0/0</span></h2>
+        <ul class="ledger" id="ledger"></ul>
+      </section>
+      <section class="panel tone-pink">
+        <h2>Workers</h2>
+        <ul class="workers" id="workers"></ul>
+      </section>
+      <section class="panel tone-mint">
+        <h2>Ratings <small>claimed vs actual</small></h2>
+        <div class="tbl-wrap"><table class="ratings" id="ratings">
+          <thead><tr><th>Worker · claimed vs actually</th><th>Score</th></tr></thead><tbody></tbody>
+        </table></div>
+      </section>
+      <section class="panel tone-violet">
+        <h2>Bus &amp; hand-backs</h2>
+        <ul class="feed" id="feed"></ul>
+        <form class="bus-send" id="bus-send">
+          <input id="bus-to" placeholder="to" aria-label="Send to" value="all">
+          <input id="bus-body" placeholder="Message the troupe…" aria-label="Bus message">
+          <button class="btn btn-sm btn-violet">Send</button>
+        </form>
+      </section>
+      <section class="panel tone-sky">
+        <h2>Repos</h2>
+        <div class="chips" id="repos"></div>
+      </section>
+      <section class="panel tone-tangerine">
+        <h2>Gates</h2>
+        <ul class="gates" id="gates"></ul>
+      </section>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+</main>
+
+<nav class="tabbar" aria-label="Sections">
+  <button data-pane="chat" aria-current="page"><span>&#128172;</span>Chat</button>
+  <button data-pane="flow"><span>&#10070;</span>Flow</button>
+  <button data-pane="sessions"><span>&#9776;</span>Sessions</button>
+  <button data-pane="court"><span>&#9813;</span>Court</button>
+</nav>
+
+<aside class="sheet" id="sheet" aria-label="Worker transcript" hidden>
+  <div class="sheet-head">
+    <div><h2 id="sheet-title">Worker</h2><p id="sheet-sub"></p></div>
+    <button class="icon-btn" id="sheet-close" aria-label="Close">&times;</button>
+  </div>
+  <div class="sheet-body" id="sheet-body"></div>
+</aside>
+
+<div class="sess-menu menu" id="sess-menu" role="menu" hidden></div>
+
+<dialog class="dlg" id="dlg-new">
+  <form method="dialog" id="new-form">
+    <h2>New chat</h2>
+    <div class="ai-switch" role="radiogroup" aria-label="AI">
+      <label class="ai-opt"><input type="radio" name="ai" value="claude" checked> Claude</label>
+    </div>
+    <label class="field">Folder<input name="cwd" id="new-cwd" placeholder="~/projects/my-repo" required></label>
+    <label class="field">Model<input name="model" placeholder="default"></label>
+    <label class="field">Mode
+      <select name="mode"><option>manual</option><option>acceptEdits</option><option>plan</option><option>auto</option><option>dontAsk</option><option value="bypassPermissions">bypassPermissions (asks to confirm)</option></select>
+    </label>
+    <label class="field">Extra folders (comma separated)<input name="add_dirs" placeholder="optional"></label>
+    <div class="dlg-actions">
+      <button value="cancel" class="btn" formnovalidate>Cancel</button>
+      <button value="ok" class="btn btn-pink">Start</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dlg dlg-danger" id="dlg-bypass">
+  <form method="dialog">
+    <h2>Turn on bypass?</h2>
+    <p>The AI will run every tool and command <b>without asking you</b>. Only do this in a throwaway folder or sandbox.</p>
+    <div class="dlg-actions">
+      <button value="cancel" class="btn">Keep asking</button>
+      <button value="ok" class="btn btn-cherry">Yes, bypass</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dlg" id="dlg-prompt">
+  <form method="dialog">
+    <h2 id="prompt-title">Rename</h2>
+    <label class="field"><span id="prompt-label">Name</span><input id="prompt-input"></label>
+    <div class="dlg-actions">
+      <button value="cancel" class="btn" formnovalidate>Cancel</button>
+      <button value="ok" class="btn btn-pink">OK</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dlg dlg-git" id="dlg-git">
+  <form method="dialog" id="git-form">
+    <h2 id="git-title">Commit</h2>
+    <p class="git-info" id="git-info"></p>
+    <div class="git-files" id="git-files"></div>
+    <label class="field" id="git-msg-wrap">Message<input id="git-msg" placeholder="Short, informative message"></label>
+    <pre class="git-out" id="git-out" hidden></pre>
+    <div class="dlg-actions">
+      <button value="cancel" class="btn" formnovalidate>Close</button>
+      <button type="button" class="btn btn-pink" id="git-go">Commit</button>
+    </div>
+  </form>
+</dialog>
+
+<button type="button" class="btn btn-lemon read-sel" id="read-sel" hidden>&#128266; Read selection</button>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script type="module" src="/static/nav.js"></script>
+</body>
+</html>

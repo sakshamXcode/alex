@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>troupe face</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  /* tiny launcher pill (≈260×120) — standalone, heavy bubblegum, no external assets needed */
+  :root { --base: #1A0B2E; --surface: #2A1450; --ink: #FFF5FB; --muted: #CDB6E8; --line: #0E0519;
+          --pink: #FF2E88; --violet: #7B2FF7; --mint: #00C896; --tangerine: #FF7A00; --cherry: #E5173F; color-scheme: dark; }
+  @media (prefers-color-scheme: light) {
+    :root { --base: #FFF0F7; --surface: #FFFFFF; --ink: #2A0B3D; --muted: #6B4A7E; --line: #2A0B3D;
+            --pink: #E0156E; --violet: #6A1FE0; --mint: #00A57B; --tangerine: #E86A00; --cherry: #C80F33; color-scheme: light; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--base); color: var(--ink); font: 600 13px/1.3 "Inter", ui-sans-serif, system-ui, sans-serif;
+         display: grid; place-items: center; overflow: hidden; }
+  .pill { width: min(252px, calc(100vw - 10px)); height: min(110px, calc(100vh - 10px)); display: flex; align-items: center; gap: 14px;
+          padding: 10px 16px 10px 12px; background: var(--surface); border: 3px solid var(--line); border-radius: 999px;
+          box-shadow: 5px 5px 0 var(--line); color: inherit; text-decoration: none; cursor: pointer; font: inherit; }
+  .pill:active { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--line); }
+  .pill:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+  .orb { position: relative; width: 74px; height: 74px; flex: none; border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%;
+         background: radial-gradient(circle at 34% 30%, #fffd 0 11%, transparent 12%), var(--c, var(--violet));
+         border: 3px solid var(--line); box-shadow: 4px 4px 0 var(--line); animation: wob 3.2s ease-in-out infinite; }
+  .orb[data-s="working"] { --c: var(--pink); }
+  .orb[data-s="waiting"] { --c: var(--tangerine); animation-duration: 1.4s; }
+  .orb[data-s="offline"] { --c: #6B5A80; animation: none; }
+  @keyframes wob { 50% { border-radius: 54% 46% 52% 48% / 46% 55% 45% 54%; transform: scale(1.04) rotate(4deg); } }
+  .txt { display: grid; gap: 4px; min-width: 0; }
+  .word { font: 700 19px "Fredoka", "Baloo 2", "Nunito", ui-rounded, system-ui, sans-serif; letter-spacing: -.2px; }
+  .word b { color: var(--pink); }
+  .num { color: var(--muted); white-space: nowrap; }
+  .num strong { color: var(--ink); font-size: 15px; }
+  .wait { justify-self: start; padding: 1px 10px; border-radius: 999px; background: var(--tangerine); color: #1A0B2E;
+          border: 2px solid var(--line); box-shadow: 2px 2px 0 var(--line); white-space: nowrap; }
+  .wait[hidden] { display: none; }
+  .off { color: var(--muted); font-weight: 500; font-size: 12px; }
+  @media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
+</style>
+</head>
+<body>
+<a class="pill" id="pill" href="/" aria-label="Open troupe face">
+  <span class="orb" id="orb" data-s="idle" aria-hidden="true"></span>
+  <span class="txt">
+    <span class="word">troupe<b>face</b></span>
+    <span class="num" id="num"><strong>0</strong> workers live</span>
+    <span class="wait" id="wait" hidden>waiting on you</span>
+  </span>
+</a>
+<script>
+  (function () {
+    var qs = new URLSearchParams(location.search), demo = qs.get('demo') === '1', token = qs.get('t') || '';
+    try { if (token) sessionStorage.setItem('troupe.token', token); token = sessionStorage.getItem('troupe.token') || token; } catch (e) { /* storage blocked */ }
+    var pill = document.getElementById('pill'), orb = document.getElementById('orb'), num = document.getElementById('num'), wait = document.getElementById('wait');
+    var base = /\.html$/.test(location.pathname) ? location.pathname.replace(/pill\.html$/, 'index.html') : '/';
+    pill.href = base + (demo ? '?demo=1' : token ? '?t=' + encodeURIComponent(token) : '');
+    pill.addEventListener('click', function (e) { // the launcher window opens the full app in a normal window
+      if (window.opener || window.name === 'troupe-pill' || window.innerWidth < 420) { e.preventDefault(); window.open(pill.href, 'troupe-face'); }
+    });
+    function show(workers, waiting, offline) {
+      orb.dataset.s = offline ? 'offline' : waiting ? 'waiting' : workers ? 'working' : 'idle';
+      num.innerHTML = offline ? '<span class="off">face server is off</span>' : '<strong>' + workers + '</strong> worker' + (workers === 1 ? '' : 's') + ' live';
+      wait.hidden = !waiting; wait.textContent = waiting > 1 ? waiting + ' waiting on you' : 'waiting on you';
+    }
+    function count(st) {
+      var w = 0, q = 0;
+      (st.flows || []).forEach(function (f) { (f.nodes || []).forEach(function (n) {
+        if (n.kind === 'worker' && n.state === 'working') w++;
+        if (n.kind === 'question' && n.state === 'waiting') q++;
+      }); });
+      (st.sessions || []).forEach(function (s) { if (s.state === 'waiting' && s.live) q = Math.max(q, 1); });
+      return [w, q];
+    }
+    function poll() {
+      if (document.hidden) return;
+      if (demo) { show(3, 1, false); return; }
+      fetch('/api/state?t=' + encodeURIComponent(token), { headers: { 'X-Troupe-Token': token }, cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (st) { var c = count(st); show(c[0], c[1], false); })
+        .catch(function () { show(0, 0, true); });
+    }
+    poll(); setInterval(poll, 5000);
+    document.addEventListener('visibilitychange', poll);
+  })();
+</script>
+</body>
+</html>

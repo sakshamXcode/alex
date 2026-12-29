@@ -17,6 +17,7 @@ FIX = os.path.join(ROOT, "tests", "fixtures", "face")
 FAKE_CLAUDE = os.path.join(FIX, "fake_claude.py")
 FAKE_CODEX = os.path.join(FIX, "fake_codex.py")
 
+from tests import on_linux
 from troupe import guard  # noqa: E402
 from troupe.face import approve_mcp, background, hookcmd  # noqa: E402
 from troupe.face.approvals import Approvals  # noqa: E402
@@ -303,6 +304,7 @@ class TestApproveMcp(HomeCase):
 
 class TestCodexChat(HomeCase):
     def test_finds_nvm_codex_without_shell_path(self):
+        on_linux(self)
         with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"HOME": home}):
             binary = os.path.join(home, ".nvm", "versions", "node", "v22.19.0", "bin", "codex")
             os.makedirs(os.path.dirname(binary))
@@ -310,7 +312,7 @@ class TestCodexChat(HomeCase):
                 fh.write("#!/bin/sh\nexit 0\n")
             os.chmod(binary, 0o755)
             with mock.patch("troupe.face.codex_chat.shutil.which", return_value=None):
-                self.assertEqual(find_codex(), binary)
+                self.assertEqual(os.path.normpath(find_codex()), binary)
 
     def test_turn_with_approval_round_trip(self):
         hub = StubHub()
@@ -366,9 +368,9 @@ class TestBackground(HomeCase):
         self.assertIn("stop ok a1", res["output"])
         self.assertFalse(bg.action("a1", "explode")["ok"])
         which = lambda name: "/usr/bin/gnome-terminal" if name == "gnome-terminal" else None
-        self.assertEqual(background.terminal_command(["claude", "--resume", "x"], which),
+        self.assertEqual(background.terminal_command(["claude", "--resume", "x"], which, os_name="linux"),
                          ["/usr/bin/gnome-terminal", "--", "claude", "--resume", "x"])
-        self.assertIsNone(background.terminal_command(["x"], lambda n: None))
+        self.assertIsNone(background.terminal_command(["x"], lambda n: None, os_name="linux"))
 
     def test_poll_failure_is_an_event(self):
         hub = StubHub()

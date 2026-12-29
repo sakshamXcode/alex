@@ -21,7 +21,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
-from troupe import paths
+from troupe import osal, paths
 from troupe.face import sessions as sess
 from troupe.face.flows import clip, tool_summary, verdict_events
 from troupe.face.hub import Hub
@@ -126,7 +126,7 @@ def save_settings(settings):
     tmp = settings_path() + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(settings, fh, indent=2)
-    os.replace(tmp, settings_path())
+    osal.replace(tmp, settings_path())
 
 
 # ---------- hook JSON -> events ----------
@@ -501,7 +501,7 @@ class FaceServer:
             with open(tmp, "w", encoding="utf-8") as fh:
                 json.dump({"widgets": {k: v for k, v in self.widgets.items() if k != "notifications"},
                            "at": self.widget_at}, fh, default=str)
-            os.replace(tmp, path)
+            osal.replace(tmp, path)
         except (OSError, TypeError, ValueError):
             pass
 
@@ -652,7 +652,7 @@ class FaceServer:
             if time.time() >= deadline:
                 return False
             time.sleep(0.25)
-        if since is not None and since < self.hushed_at:
+        if since is not None and self._stopped_since(since):
             return False
         self.touch_session()              # the two quiet minutes start after ALEX stops talking
         self.recent_spoken.append((time.time(), str(text)))
@@ -795,11 +795,15 @@ class FaceServer:
         if items:
             data["items"] = items
         self.alex_event("narration", data, title or "ALEX says")
-        if since is not None and since < self.hushed_at:
+        if since is not None and self._stopped_since(since):
             return text                  # stopped: keep the text on screen, say nothing
         self.alex_event("alex_state", {"state": "speaking", "text": text[:160]}, "ALEX speaking")
         self.speak(text, since=since)
         return text
+
+    def _stopped_since(self, since):
+        """Was "stop" said after this work began? Windows' clock moves in steps of 15 ms, so the same moment counts."""
+        return bool(self.hushed_at) and since <= self.hushed_at
 
     def stop_speaking(self):
         self.hush()

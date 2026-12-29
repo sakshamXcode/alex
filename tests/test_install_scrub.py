@@ -118,8 +118,9 @@ class InstallTests(unittest.TestCase):
         self.assertTrue(self.go())
         hooks = self.load(".claude", "settings.local.json")["hooks"]
         self.assertEqual(set(hooks), {"UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop"})
-        self.assertEqual(hooks["PreToolUse"][0]["matcher"], "Bash")
-        self.assertIn("-m troupe hook stop", hooks["Stop"][0]["hooks"][0]["command"])
+        self.assertEqual(hooks["PreToolUse"][0]["matcher"], "Bash|PowerShell")
+        # Windows runs the launcher (its shell knows no `PYTHONPATH=... command`), the others the module
+        self.assertRegex(hooks["Stop"][0]["hooks"][0]["command"], r'(-m troupe|bin/troupe") hook stop$')
         for rel in ((".mcp.json",), (".gemini", "settings.json")):
             troupe = self.load(*rel)["mcpServers"]["troupe"]
             self.assertEqual(troupe["args"], ["-m", "troupe", "bus", "serve"])

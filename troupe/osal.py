@@ -6,6 +6,7 @@ Callers never test sys.platform themselves; they ask this module. Every function
     OS                                   "linux" | "macos" | "windows"
     python_exe() / self_cmd(*args)       argv that runs this package's CLI without relying on a shebang
     program(path)                        argv that starts another program (Windows: never through a .cmd)
+    replace(src, dst)                    os.replace that waits while another process reads dst (Windows)
     detach_kwargs()                      Popen kwargs for a process that outlives its parent
     autostart_install/remove/status      user-level login start (systemd --user / XDG autostart, LaunchAgent,
                                          Startup folder). Never called implicitly; never needs admin/sudo.
@@ -309,8 +310,21 @@ def _write(path, data):
     tmp = path + ".tmp"
     with open(tmp, "wb") as fh:
         fh.write(data if isinstance(data, bytes) else data.encode("utf-8"))
-    os.replace(tmp, path)
+    replace(tmp, path)
     return path
+
+
+def replace(src, dst, wait=1.0):
+    """os.replace that waits out a reader. Windows refuses to replace a file while someone has it open, and
+    several ALEX processes read these small files; elsewhere this is plain os.replace."""
+    end = time.monotonic() + wait
+    while True:
+        try:
+            return os.replace(src, dst)
+        except PermissionError:
+            if OS != "windows" or time.monotonic() >= end:
+                raise
+            time.sleep(0.02)
 
 
 def confirm(question, assume_yes=False, stream=None):

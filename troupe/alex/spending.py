@@ -11,6 +11,14 @@ from troupe import paths
 _lock = threading.Lock()
 
 
+def _me():
+    """The login name; a service without USERNAME (Windows) or a passwd entry (containers) still gets a ledger."""
+    try:
+        return getpass.getuser()
+    except (ImportError, KeyError, OSError):
+        return "me"
+
+
 def ledger_path():
     return os.path.join(paths.alex_dir(), "spending.jsonl")
 
@@ -30,7 +38,7 @@ def _counts(usage):
 def record(provider, usage, cost_usd=None, user=None, session="", source="alex", at=None):
     counts = _counts(usage)
     row = dict(at=at or datetime.datetime.now().astimezone().isoformat(),
-               user=user or getpass.getuser(), provider=str(provider), source=str(source),
+               user=user or _me(), provider=str(provider), source=str(source),
                session=str(session), **counts)
     row["total_tokens"] = (counts["input_tokens"] + counts["output_tokens"] + counts["cache_creation_tokens"] +
                            (counts["cached_tokens"] if provider == "claude" else 0))
@@ -129,7 +137,7 @@ def summary(day=None):
             bucket["unmetered_turns"] += 1
     local = _codex_local(day)
     if local:
-        users.setdefault(getpass.getuser(), {})["Codex local sessions"] = local
+        users.setdefault(_me(), {})["Codex local sessions"] = local
     return {"day": day, "users": users, "report": report(), "note": "ALEX turns also seen by Face are counted once. Codex local sessions started today or yesterday include cached tokens and may overlap Face Codex rows; do not add them together. USD is provider-reported only, not a verified bill. Unpriced API and subscription usage has no confirmed charge here."}
 
 

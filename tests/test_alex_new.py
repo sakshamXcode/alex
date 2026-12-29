@@ -8,6 +8,7 @@ import types
 import unittest
 from unittest import mock
 
+from tests import on_linux
 from troupe import bus
 from troupe.alex import ears, providers, spending, tools_mcp
 from troupe.face import server
@@ -157,6 +158,7 @@ class HomeLaunchTests(unittest.TestCase):
         self.assertEqual(post.call_args.args[0], "/api/alex/open")
 
     def test_no_desktop_does_not_refresh_widgets(self):
+        on_linux(self)
         from troupe.alex import cli
         from troupe.face import launch
         with mock.patch.object(launch, "ensure_server", return_value=True), \
@@ -272,6 +274,7 @@ class PlainCommandWhileAwakeTests(unittest.TestCase):
 
 class HomeWindowTests(unittest.TestCase):
     def test_chrome_joined_cmdline_is_split_and_matched(self):
+        on_linux(self)
         from troupe.alex import window
         with tempfile.TemporaryDirectory() as root:
             os.makedirs(os.path.join(root, "42"))

@@ -23,9 +23,21 @@ if os.name == "nt":                       # the tests move the home by setting H
 
 
 def on_linux(case):
-    """Run this test as on Linux, wherever it really runs (the tests of the other systems are in test_osal.py)."""
+    """Run this test as on Linux, wherever it really runs (the other systems are tested in test_osal.py)."""
     from unittest import mock
     from troupe import osal
-    patch = mock.patch.object(osal, "OS", "linux")
-    patch.start()
-    case.addCleanup(patch.stop)
+    patches = [mock.patch.object(osal, "OS", "linux")]
+    if not hasattr(os, "getuid"):
+        patches.append(mock.patch.object(os, "getuid", create=True, return_value=0))    # what os.stat reports on Windows
+    for patch in patches:
+        patch.start()
+        case.addCleanup(patch.stop)
+
+
+def symlink(target, link):
+    """os.symlink, or skip the test: Windows only allows links in Developer Mode or to an administrator."""
+    import unittest
+    try:
+        os.symlink(target, link)
+    except (OSError, NotImplementedError) as exc:
+        raise unittest.SkipTest(f"this system does not let us create symbolic links: {exc}")

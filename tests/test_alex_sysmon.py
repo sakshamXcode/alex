@@ -6,6 +6,7 @@ import tempfile
 import time
 import unittest
 
+from tests import on_linux, symlink
 from troupe.face import sysmon
 
 UID = 4242
@@ -22,11 +23,12 @@ def write_proc(root, pid, name, ppid=1, argv=None, uid=UID, start=1000, cwd=None
     with open(os.path.join(d, "cmdline"), "wb") as fh:
         fh.write(b"\0".join(a.encode() for a in (argv or [name])) + b"\0")
     if cwd:
-        os.symlink(cwd, os.path.join(d, "cwd"))
+        symlink(cwd, os.path.join(d, "cwd"))
 
 
 class Fixture(unittest.TestCase):
     def setUp(self):
+        on_linux(self)
         self.tmp = tempfile.TemporaryDirectory()
         self.root = os.path.join(self.tmp.name, "proc")
         self.home = os.path.join(self.tmp.name, "home")
@@ -165,6 +167,7 @@ class ClassifyTests(Fixture):
         sysmon._prev.update(t=0.0)
 
 
+@unittest.skipUnless(os.path.isdir("/proc/self"), "reads the state of a real process from /proc")
 class RealActTests(unittest.TestCase):
     """Spawn a harmless python sleeper under a temp 'project' dir and drive it through act()."""
 

@@ -43,7 +43,7 @@ def _save(items):
             json.dump(items[-500:], fh, ensure_ascii=False, indent=2)
             fh.write("\n")
         os.chmod(tmp, 0o600)
-        os.replace(tmp, path)
+        osal.replace(tmp, path)
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)

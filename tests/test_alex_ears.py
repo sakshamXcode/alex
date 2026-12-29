@@ -10,6 +10,7 @@ import time
 import unittest
 from unittest import mock
 
+from tests import on_linux
 from troupe.alex import ears, voice
 
 F = ears.FRAME_SAMPLES
@@ -120,9 +121,15 @@ class FakeFace:
 
 
 def write_script(path, body):
-    with open(path, "w") as fh:
-        fh.write("#!/bin/sh\n" + body)
+    """A small program written in Python; returns the path to start it by."""
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(f"#!{sys.executable}\nimport sys\n" + body)
     os.chmod(path, os.stat(path).st_mode | stat.S_IXUSR)
+    if os.name != "nt":
+        return path
+    with open(path + ".cmd", "w", encoding="utf-8") as fh:
+        fh.write(f'@"{sys.executable}" "{path}" %*\n')
+    return path + ".cmd"
 
 
 class EarsTests(unittest.TestCase):
@@ -166,7 +173,7 @@ class EarsTests(unittest.TestCase):
         model = os.path.join(self.tmp, "m.bin")
         open(model, "w").close()
         marker = os.path.join(self.tmp, "wavpath")
-        write_script(wbin, f'echo "$4" > {marker}\necho " Alex wake up open the mail "\n')
+        wbin = write_script(wbin, f"open({marker!r}, 'w').write(sys.argv[4])\nprint(' Alex wake up open the mail ')\n")
         cfg = {"stt_engine": "whisper", "whisper_bin": wbin, "whisper_model": model, "clap_count": 2,
                "wake_phrases": ["alex"]}
         frames = build([("s", 2), ("c",), ("s", 0.27), ("c",), ("s", 0.5), ("v", 0.6), ("s", 1.2)])
@@ -179,7 +186,7 @@ class EarsTests(unittest.TestCase):
 
     def test_transcribe_cleans_temp(self):
         wbin = os.path.join(self.tmp, "fw")
-        write_script(wbin, 'echo hello world\n')
+        wbin = write_script(wbin, "print('hello world')\n")
         before = set(os.listdir(tempfile.gettempdir()))
         text = ears.transcribe(b"\0\0" * 1600, {"whisper_bin": wbin, "whisper_model": "x"})
         self.assertEqual(text, "hello world")
@@ -345,7 +352,7 @@ class VoiceTests(unittest.TestCase):
         self.assertIn("Good evening", voice.greeting("open_up", d))
         self.assertEqual(voice.greeting("open_up", dict(d, greet_on=["boot"])), "")
 
-    def test_playback_marker_is_owner_guarded(self):
+    def test_playback_marker_is_owner_guarded(self):  # Windows: the marker must go, or ALEX stays deaf after each reply
         token = "greeting"
         voice._mark_playing(token, "Hello Mr. Smith")
         self.assertTrue(voice.playback_active())
@@ -377,6 +384,7 @@ class VoiceTests(unittest.TestCase):
         voice._stop_current()
 
     def test_local_male_voice_commands(self):
+        on_linux(self)
         with tempfile.TemporaryDirectory() as root:
             model = os.path.join(root, "male.onnx")
             binary = os.path.join(root, "piper")
@@ -405,6 +413,7 @@ class VoiceTests(unittest.TestCase):
         voice._stop_current()
 
     def test_kitten_uses_local_model_and_piper_fallback(self):
+        on_linux(self)
         with tempfile.TemporaryDirectory() as root:
             python = os.path.join(root, "python")
             model_dir = os.path.join(root, "kitten")

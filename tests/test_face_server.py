@@ -17,6 +17,7 @@ FIX = os.path.join(ROOT, "tests", "fixtures", "face")
 S1 = "11111111-aaaa-4aaa-8aaa-111111111111"
 S2 = "22222222-bbbb-4bbb-8bbb-222222222222"
 
+from tests import on_linux, symlink
 from troupe import scrub  # noqa: E402
 from troupe.face import server, sessions  # noqa: E402
 from troupe.face.hub import Hub  # noqa: E402
@@ -271,7 +272,8 @@ class ServerTests(FaceCase):
 
     def test_token_file_and_401(self):
         tp = os.path.join(self.th, "face.token")
-        self.assertEqual(oct(os.stat(tp).st_mode & 0o777), "0o600")
+        if os.name == "posix":          # Windows keeps files in the user's profile private by itself
+            self.assertEqual(oct(os.stat(tp).st_mode & 0o777), "0o600")
         with open(tp) as fh:
             self.assertEqual(fh.read().strip(), self.face.token)
         self.assertEqual(self.call("GET", "/api/state", token=False)[0], 401)
@@ -513,9 +515,10 @@ class RunningOwnerTests(unittest.TestCase):
         with open(os.path.join(d, "cmdline"), "wb") as fh:
             fh.write(cmd.replace(" ", "\0").encode())
         for i, target in enumerate(fds):
-            os.symlink(target, os.path.join(d, "fd", str(i)))
+            symlink(target, os.path.join(d, "fd", str(i)))
 
     def test_recent_file_alone_is_not_running_and_owners_are_told_apart(self):
+        on_linux(self)
         import tempfile
         from troupe.face import sessions
         sid = "11111111-2222-3333-4444-555555555555"

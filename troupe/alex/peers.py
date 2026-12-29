@@ -49,7 +49,13 @@ def _save(path, data):
     tmp = f"{path}.{os.getpid()}.tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(data, fh)
-    os.replace(tmp, path)
+    for attempt in range(50):           # own copy of osal.replace: this file also runs alone, as a hook
+        try:
+            return os.replace(tmp, path)
+        except PermissionError:         # Windows: another process is reading the file right now
+            if os.name != "nt" or attempt == 49:
+                raise
+            time.sleep(0.02)
 
 
 def _claude_pid():

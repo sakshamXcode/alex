@@ -13,7 +13,7 @@ import os
 import tempfile
 import time
 
-from .. import paths
+from .. import osal, paths
 
 DEFAULTS = {
     "name": "", "user_title": "", "currency": "", "city": "", "lat": None, "lon": None, "weather_country_code": "",
@@ -108,7 +108,7 @@ def save(data):
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             json.dump(data, fh, indent=2, sort_keys=True)
             fh.write("\n")
-        os.replace(tmp, path)
+        osal.replace(tmp, path)
     except BaseException:
         try:
             os.unlink(tmp)

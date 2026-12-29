@@ -6,7 +6,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from troupe import install
+from tests import on_linux
+from troupe import install, osal
 from troupe.alex import cli, settings
 
 
@@ -83,6 +84,7 @@ class InstallAlexTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.home = os.path.join(tmp.name, "home")
         os.makedirs(self.home)
+        on_linux(self)
 
     def go(self, **kw):
         out = io.StringIO()
@@ -136,7 +138,8 @@ class CliTests(unittest.TestCase):
         code, out, _ = self.call("questions")
         self.assertEqual(code, 0)
         for needle in ("city", "name", "stt_engine", "whisper", "piper", "mail_route", "policy",
-                       "daily_token_cap", "max_ai_workers", "troupe_ram_cap_mb", "systemctl --user enable"):
+                       "daily_token_cap", "max_ai_workers", "troupe_ram_cap_mb",
+                       "systemctl --user enable" if osal.OS == "linux" else "troupe alex autostart on"):
             self.assertIn(needle, out)
         self.assertEqual(len(cli.QUESTIONS), 8)
 

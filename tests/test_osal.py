@@ -4,6 +4,7 @@ import io
 import json
 import os
 import plistlib
+import signal
 import struct
 import sys
 import tempfile
@@ -22,9 +23,12 @@ class OSPatch(unittest.TestCase):
     """Run a test as another OS with HOME / APPDATA / TROUPE_HOME inside a temp dir."""
 
     def as_os(self, name):
-        p = mock.patch.object(osal, "OS", name)
-        p.start()
-        self.addCleanup(p.stop)
+        patches = [mock.patch.object(osal, "OS", name)]
+        if name != "windows" and not hasattr(os, "getuid"):
+            patches.append(mock.patch.object(os, "getuid", create=True, return_value=501))
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -402,6 +406,7 @@ class ProcessTests(OSPatch):
         with self.assertRaises(ValueError):
             osal.signal_process(55, "pause")
 
+    @unittest.skipUnless(hasattr(signal, "SIGSTOP"), "Windows has no stop and continue signals")
     def test_signals_posix(self):
         self.as_os("macos")
         with mock.patch.object(osal.os, "kill") as kill:

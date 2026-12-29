@@ -4,7 +4,7 @@ import os
 import threading
 import time
 
-from .. import paths
+from .. import osal, paths
 
 CAP = 100          # notes kept; the oldest fall off first
 MAX_TEXT = 500
@@ -30,7 +30,7 @@ def _save(notes):
     tmp = memory_path() + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(notes, fh, indent=2)
-    os.replace(tmp, memory_path())
+    osal.replace(tmp, memory_path())
 
 
 def remember(text, key=None):

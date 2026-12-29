@@ -4,7 +4,7 @@ import json
 import os
 import time
 
-from .. import paths
+from .. import osal, paths
 
 CONVO_KEEP = 200
 
@@ -27,7 +27,7 @@ def _write(name, data):
     tmp = _path(name) + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(data, fh, default=str)
-    os.replace(tmp, _path(name))
+    osal.replace(tmp, _path(name))
 
 
 # ---------- the brain's conversation ----------

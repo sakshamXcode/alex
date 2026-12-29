@@ -5,6 +5,7 @@ import struct
 import unittest
 from unittest import mock
 
+from tests import on_linux
 from troupe.alex import ears
 
 F = ears.FRAME_SAMPLES
@@ -57,6 +58,7 @@ class ConditionerTests(unittest.TestCase):
 
 class CaptureAndMuteTests(unittest.TestCase):
     def test_capture_command_mic_source(self):
+        on_linux(self)
         with mock.patch.object(ears.shutil, "which", return_value="/usr/bin/parecord"):
             self.assertNotIn("--device=x", ears.capture_command({}))
             self.assertIn("--device=x", ears.capture_command({"mic_source": "x"}))

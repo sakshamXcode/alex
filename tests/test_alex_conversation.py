@@ -159,6 +159,7 @@ class SingleWindowTests(FaceCase):
         from troupe.alex import cli, tools_mcp
         from troupe.face import launch
         with mock.patch.object(cli, "_home_window_open", return_value=True), \
+             mock.patch.object(cli.window, "home_browser_pids", return_value=[]), \
              mock.patch.object(cli, "_raise_window") as raise_window, \
              mock.patch.object(cli.subprocess, "Popen") as popen, \
              mock.patch.object(launch, "ensure_server", return_value=True), \
@@ -541,7 +542,7 @@ class FrontDeskTests(FaceCase):
         self.assertEqual(res["state"], "running")
         self.assertTrue(self.wait(lambda: any(d["state"] == "done" for d in self.kinds("job"))))
         self.assertIn("On it. A heavy worker is doing quarterly report; I'll tell you when it's done.", self.spoken)
-        self.assertTrue(any(t.startswith("Quarterly report is done: Report finished") for t in self.spoken))
+        self.assertTrue(self.wait(lambda: any(t.startswith("Quarterly report is done: Report finished") for t in self.spoken)))
         self.assertEqual([d["state"] for d in self.kinds("job")], ["running", "done"])
         self.assertEqual(self.face.job_list()[0]["title"], "quarterly report")
         self.assertTrue(any("is done" in n["text"] for n in self.kinds("notification")))
@@ -550,7 +551,7 @@ class FrontDeskTests(FaceCase):
         self.face.job_runner = lambda *a: (1, "")
         self.face.start_job("x", "do x")
         self.assertTrue(self.wait(lambda: any(d["state"] == "failed" for d in self.kinds("job"))))
-        self.assertTrue(any("failed" in t for t in self.spoken))
+        self.assertTrue(self.wait(lambda: any("failed" in t for t in self.spoken)))
 
     def test_job_gate_concurrency_and_argv(self):
         self.settings.set_value("big_work_tokens", 10)
@@ -742,7 +743,7 @@ class HushTests(unittest.TestCase):
             self.face.stop_speaking()
             self.face.narrate("late answer", reply=False, since=since)
             self.assertEqual(self.spoken, [])
-            time.sleep(0.01)
+            time.sleep(0.05)
             self.face.begin_reply("r2", "new question")
             self.face.narrate("fresh answer", reply=False, since=self.face.reply_started)
         self.assertEqual(self.spoken, ["fresh answer"])

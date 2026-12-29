@@ -36,7 +36,7 @@ def _mark_playing(token, text):
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             json.dump({"token": token, "until": time.time() + timeout}, fh)
-        os.replace(tmp, path)
+        osal.replace(tmp, path)
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
@@ -55,8 +55,9 @@ def _clear_playing(token):
     path = _marker_path()
     try:
         with open(path, encoding="utf-8") as fh:
-            if json.load(fh).get("token") == token:
-                os.unlink(path)
+            ours = json.load(fh).get("token") == token
+        if ours:                        # closed first: Windows will not delete an open file
+            os.unlink(path)
     except (OSError, ValueError, TypeError, AttributeError):
         pass
 

@@ -13,7 +13,7 @@ import threading
 import time
 import uuid
 
-from troupe import paths
+from troupe import osal, paths
 
 MAX_RUNS = 20
 DEFAULT_INTERVAL_H = 3.0
@@ -61,7 +61,7 @@ def save(items):
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(items, fh, indent=1, default=str)
-    os.replace(tmp, path)
+    osal.replace(tmp, path)
 
 
 def _slug(text):

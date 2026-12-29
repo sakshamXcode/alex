@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+from tests import on_linux
 from troupe import install
 from troupe.face import launch
 
@@ -24,6 +25,8 @@ class InstallFaceTests(unittest.TestCase):
         icon = mock.patch.object(install.paths, "PACKAGE_DIR", os.path.join(tmp.name, "pkg"))
         icon.start()
         self.addCleanup(icon.stop)
+        os.makedirs(os.path.join(tmp.name, "pkg", "face", "vscode"))
+        on_linux(self)
 
     def go(self, **kw):
         out = io.StringIO()
@@ -66,7 +69,8 @@ class InstallFaceTests(unittest.TestCase):
         self.go(dry_run=True)
         self.assertFalse(os.path.lexists(dest))
         _, text = self.go()
-        self.assertTrue(os.path.islink(dest))
+        # a link, or (Windows without Developer Mode) a copy that knows where troupe is
+        self.assertTrue(os.path.islink(dest) or os.path.isfile(os.path.join(dest, "root.txt")))
         self.assertIn("reload VS Code", text)
         self.assertIn("face pill", open(os.path.join(self.home, ".config/autostart/troupe-face.desktop")).read())
         self.assertIn("face open", open(os.path.join(self.home, ".local/share/applications/troupe-face.desktop")).read())
@@ -79,6 +83,9 @@ class InstallFaceTests(unittest.TestCase):
 
 
 class LaunchTests(unittest.TestCase):
+    def setUp(self):
+        on_linux(self)
+
     def which(self, present):
         return lambda name: f"/usr/bin/{name}" if name in present else None
 
@@ -153,8 +160,8 @@ class OwnInstallOnly(unittest.TestCase):
                     fh.write(b"python3\0-m\0troupe\0face\0serve\0")
                 with open(os.path.join(root, pid, "environ"), "wb") as fh:
                     fh.write(b"TROUPE_HOME=" + home.encode() + b"\0")
-            with mock.patch.object(launch.osal, "OS", "linux"):
-                self.assertEqual(launch._server_pids(root), [101])
+            on_linux(self)
+            self.assertEqual(launch._server_pids(root), [101])
 
     def test_uninstall_leaves_a_listener_it_did_not_install(self):
         import tempfile

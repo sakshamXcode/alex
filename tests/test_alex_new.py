@@ -214,7 +214,7 @@ class WakeTests(unittest.TestCase):
         self.assertEqual(len(woke), 3)
 
     def test_server_open_command_deduplicates_worker_pass(self):
-        done, calls, events = threading.Event(), [], []
+        done, calls, events, others = threading.Event(), [], [], set(threading.enumerate())
         fake = types.SimpleNamespace(_open_runs=set(), hub=types.SimpleNamespace(sessions=lambda: []))
         def event(kind, data, summary=""):
             events.append((kind, data))
@@ -231,6 +231,8 @@ class WakeTests(unittest.TestCase):
             self.assertTrue(FaceServer.open_up(fake, "same"))
             self.assertFalse(FaceServer.open_up(fake, "same"))
             self.assertTrue(done.wait(2))
+            for t in set(threading.enumerate()) - others:   # still at work, it would write into the next test's folder
+                t.join(10)
         self.assertEqual(calls, ["same"])
         self.assertTrue(any(k == "widget_update" and d.get("widget") == "briefing" for k, d in events))
 

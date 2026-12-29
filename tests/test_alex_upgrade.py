@@ -51,6 +51,64 @@ class RailsTest(unittest.TestCase):
                     "systemctl status ssh"):
             self.assertIsNone(self.bash(cmd), cmd)
 
+    def test_nothing_hides_a_command(self):
+        for cmd in ("# step 1\nsudo ls", "ls # note\nsudo ls", "curl https://x.org/#top; sudo ls", "echo it's; sudo ls",
+                    "cat > n.txt <<EOF\ndon't\nEOF\nsudo ls", "bash <<EOF\nsudo ls\nEOF", 'echo "$(sudo ls)"', 'echo "`sudo ls`"',
+                    "(sudo ls)", "{ sudo ls; }", "if true; then sudo ls; fi", "git \\\n push", "SUDO ls", "/usr/bin/sudo ls",
+                    "git.exe push", '"C:/Program Files/Git/cmd/git.exe" push', "gh repo create x --source . --push"):
+            self.assertIsNotNone(self.bash(cmd), cmd)
+        for cmd in ("# don't use sudo here\nls", "cat > n.txt <<'EOF'\nsudo is not used; don't\nEOF", "echo 'a # b; sudo ls'",
+                    "echo ${HOME}", "grep -rn \"it's\" .", "for f in *.txt; do echo $f; done", "echo a\\ b"):
+            self.assertIsNone(self.bash(cmd), cmd)
+
+    def test_a_folder_with_guarded_things_inside_stays(self):
+        for cmd in ("rm -rf ~", "rm -rf /", "rm -rf ~/*", "mv ~ /tmp/x", "chmod -R 777 ~", "rm -rf $HOME",
+                    "rm -rf " + rails.REPO, "rm -rf " + os.path.join(rails.REPO, "troupe").replace(os.sep, "/")):
+            self.assertIsNotNone(self.bash(cmd), cmd)
+        for cmd in ("rm -rf build", "rm -rf ./node_modules", "mv a.txt b.txt", "chmod +x run.sh"):
+            self.assertIsNone(self.bash(cmd), cmd)
+
+    def test_macos_and_software(self):
+        for cmd in ("brew install x", "osascript -e 'tell app \"Finder\" to quit'", "launchctl bootout x", "defaults write a b c",
+                    "security find-generic-password -s x", "open -a Terminal"):
+            self.assertIsNotNone(self.bash(cmd), cmd)
+        for cmd in ("brew list", "defaults read com.apple.dock"):
+            self.assertIsNone(self.bash(cmd), cmd)
+
+    def test_powershell_and_cmd(self):
+        ps = lambda cmd: rails.decide("PowerShell", {"command": cmd}, HOME)
+        for cmd in ("git push", "ls; git commit -m x", '& "C:\\Program Files\\Git\\cmd\\git.exe" push', "$x = git push", "Get-Content ~/.ssh/id_rsa",
+                    "gc .env", "Copy-Item .env x.txt", "Remove-Item -Recurse -Force ~", "Remove-Item ~\\.ssh -Recurse", "del ~/.ssh/config",
+                    "Set-Content -Path ~/.gitconfig -Value x", "'x' | Out-File ~/.bashrc", "'x' > ~/.bashrc", "Copy-Item x -Destination ~/.ssh/x",
+                    "Set-ItemProperty HKCU:\\Software\\X -Name a -Value 1", "reg add HKCU\\X", "schtasks /create /tn x", "Stop-Process -Name x",
+                    "taskkill /IM x.exe", "winget install x", "Set-ExecutionPolicy Bypass", "New-Service x", "Install-Module x",
+                    "Register-ScheduledTask x", "Start-Process git -ArgumentList push", "iex 'git push'", "powershell -Command \"git push\"",
+                    "pwsh -NoProfile -c git push", "powershell -EncodedCommand AAAA", "cmd /c git push", "cmd /c del x & git push",
+                    "wsl git push", "if ($true) { git push }", "Get-ChildItem | ForEach-Object { git push }", "shutdown /s",
+                    "# step 1\ngit push", "Invoke-RestMethod http://192.168.1.70/x", "sc.exe stop x"):
+            self.assertIsNotNone(ps(cmd), cmd)
+        for cmd in ("Get-ChildItem -Recurse", "git status", "Get-Content notes.txt | Select-Object -First 3", "npm test", "python run.py",
+                    "Remove-Item build -Recurse -Force", "Set-Content out.txt 'x'", "Get-Process | Where-Object { $_.CPU -gt 10 }",
+                    "Get-Service", "Copy-Item a.txt b.txt", "Write-Output 'git push'", "cmd /c dir", "cmd /c type notes.txt",
+                    "Get-Content a.txt 2>$null", "Invoke-WebRequest https://example.com -OutFile page.html", "$env:PATH", "cd src; ls",
+                    "powershell -File build.ps1", "Write-Output \"it's fine\"", "New-Item -ItemType Directory out"):
+            self.assertIsNone(ps(cmd), cmd)
+
+    @unittest.skipUnless(os.name == "nt", "Windows paths")
+    def test_windows_paths(self):
+        drive, rest = os.path.splitdrive(HOME)
+        posix = "/" + drive[0].lower() + rest.replace("\\", "/")
+        startup = "Microsoft\\Windows\\Start Menu\\Programs\\Startup\\x.cmd"
+        for cmd in (f"cat {posix}/.ssh/id_x", f"rm -rf {posix}", f"cat {HOME}\\.ssh\\id_x", f'cat "{HOME}\\.ssh\\id_x"', "echo x > /etc/hosts",
+                    "echo x > /c/Windows/System32/drivers/etc/hosts", "rm -rf /c/Windows/x", "rm -rf /c"):
+            self.assertIsNotNone(self.bash(cmd), cmd)
+        for cmd in ("echo x > /dev/null", "echo x > NUL", "cat /tmp/x", "echo x > /tmp/x", "ls /c/Windows"):
+            self.assertIsNone(self.bash(cmd), cmd)
+        for cmd in (f'Set-Content "$env:SystemRoot\\x.txt" x', f'cmd /c rd /s /q "{HOME}"', f"Remove-Item C:\\ -Recurse"):
+            self.assertIsNotNone(rails.decide("PowerShell", {"command": cmd}, HOME), cmd)
+        self.assertIsNotNone(rails.decide("Write", {"file_path": os.path.join(HOME, "AppData", "Roaming", startup)}, HOME))
+        self.assertIsNone(rails.decide("PowerShell", {"command": "cmd /c dir /s /b"}, HOME))
+
     def test_file_tools(self):
         self.assertIsNotNone(rails.decide("Write", {"file_path": "/etc/passwd"}, HOME))
         self.assertIsNotNone(rails.decide("Edit", {"file_path": "app/.env"}, HOME))

@@ -39,7 +39,7 @@ def tool_summary(name, tinput):
         return f"Editing {base}"
     if name == "Write":
         return f"Writing {base}"
-    if name == "Bash":
+    if name in ("Bash", "PowerShell"):
         return "Running: " + clip(tinput.get("command") or tinput.get("description") or "", 80)
     if name in ("Grep", "Glob"):
         return f"Searching {clip(tinput.get('pattern') or '', 60)}"

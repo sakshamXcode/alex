@@ -9,14 +9,13 @@ import sys
 import time
 
 from troupe import learning, paths
+from troupe.orders import SHELL_TOOLS, git_actions, is_machine_prompt, ordered, orders as decree_allows
 
 try:  # Face hook commands live in troupe.face; a broken Face must never break the other guard modes
     from troupe.face import hookcmd
 except Exception:
     hookcmd = None
 
-NEGATION = r"\b(?:don'?t|do\s+not|never|no|without|not|skip)\b(?:\s+\w+){0,3}?\s+"
-GIT_ACTION = re.compile(r"\bgit\b(?:\s+-\S+(?:\s+\S+)?)*\s+(commit|push)\b")
 LLM_IMPORT = re.compile(
     r"^\s*(?:from|import)\s+(?:openai|anthropic|google\.genai|google\.generativeai|"
     r"tavily|perplexity|litellm|langchain\w*|cohere|mistralai|groq|together)\b"
@@ -24,7 +23,7 @@ LLM_IMPORT = re.compile(
     re.M,
 )
 LOCAL_IMPORT = re.compile(r"^\s*(?:from\s+([\w.]+)\s+import|import\s+([\w.]+))", re.M)
-PY_RUNNER = re.compile(r"(?:^|[\s;&|(])(?:\S*/)?(?:python3?(?:\.\d+)?|uv\s+run|poetry\s+run)\b")
+PY_RUNNER = re.compile(r"(?:^|[\s;&|(])(?:\S*[/\\])?(?:(?:python3?(?:\.\d+)?|py)(?:\.exe)?|uv\s+run|poetry\s+run)\b", re.I)
 FAIL_TEXT = re.compile(r"\bFAILED\b|Traceback \(most recent call last\)")
 
 
@@ -66,40 +65,15 @@ def load_decree(data):
             return {}
         path = max(files, key=os.path.getmtime)
     try:
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             return json.load(fh)
     except Exception:
         return {}
 
 
-MACHINE_PROMPT = re.compile(
-    r"<agent-message\b|<task-notification\b|\[SYSTEM NOTIFICATION|^Stop hook feedback|"
-    r"Another Claude session sent a message", re.I | re.M)
-
-
-def is_machine_prompt(prompt):
-    """Subagent hand-backs, task notifications and hook feedback arrive as 'prompts' but carry no user authority."""
-    return bool(MACHINE_PROMPT.search(prompt or ""))
-
-
-def decree_allows(prompt, word):
-    """True when the human's message orders the action; "don't push" / "no commit" does not.
-    Machine-generated prompts never grant a decree, whatever words they contain."""
-    if is_machine_prompt(prompt):
-        return False
-    # A sentence orders the action when it names the exact verb ("commit", not "committed"),
-    # is not a question ("what was the last commit?") and is not negated ("don't push").
-    for sentence in re.split(r"(?<=[.!?\n])\s*", (prompt or "").lower()):
-        if not re.search(rf"\b{word}\b", sentence) or sentence.rstrip().endswith("?"):
-            continue
-        if not re.search(NEGATION + rf"{word}\b", sentence):
-            return True
-    return False
-
-
 def paid_patterns(cwd):
     try:
-        with open(os.path.join(paths.repo_dir(cwd), "roster.json")) as fh:
+        with open(os.path.join(paths.repo_dir(cwd), "roster.json"), encoding="utf-8") as fh:
             raw = (json.load(fh) or {}).get("paid_patterns") or []
     except Exception:
         raw = []
@@ -123,9 +97,9 @@ def on_prompt(data):
         decree = {"ts": old.get("ts", time.time()), "allow_commit": bool(old.get("allow_commit")),
                   "allow_push": bool(old.get("allow_push"))}
     else:
-        decree = {"ts": time.time(), "allow_commit": decree_allows(prompt, "commit"),
-                  "allow_push": decree_allows(prompt, "push")}
-        with open(state_path(data), "w") as fh:
+        now = ordered(data)
+        decree = {"ts": time.time(), "allow_commit": now["commit"], "allow_push": now["push"]}
+        with open(state_path(data), "w", encoding="utf-8") as fh:
             json.dump(decree, fh)
     yn = lambda b: "yes" if b else "no"
     root = paths.repo_root(cwd)
@@ -140,10 +114,10 @@ def on_prompt(data):
     emit({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": ctx}})
 
 
-# ---------- PreToolUse (Bash) ----------
+# ---------- PreToolUse (Bash, PowerShell) ----------
 def script_calls_llm(path, depth=0):
     try:
-        with open(path, errors="ignore") as fh:
+        with open(path, errors="ignore", encoding="utf-8") as fh:
             src = fh.read(400_000)
     except Exception:
         return False
@@ -174,7 +148,7 @@ def paid_reason(cmd, cwd):
     if m and LLM_IMPORT.search(m.group(2).replace(";", "\n")):
         return "runs inline Python that imports an LLM SDK"
     try:
-        tokens = shlex.split(cmd)
+        tokens = [tok.strip("'\"") for tok in shlex.split(cmd, posix=os.name != "nt")]   # keeps C:\\ paths whole on Windows
     except ValueError:
         tokens = cmd.split()
     mod = re.search(r"\s-m\s+([\w.]+)", cmd)
@@ -193,12 +167,12 @@ def paid_reason(cmd, cwd):
 
 
 def on_pretool(data):
-    if data.get("tool_name") != "Bash":
+    if data.get("tool_name") not in SHELL_TOOLS:
         return
     cmd = (data.get("tool_input") or {}).get("command", "") or ""
     cwd = _cwd(data)
     decree = load_decree(data)
-    for action in sorted(set(GIT_ACTION.findall(cmd))):
+    for action in git_actions(cmd):
         if not decree.get(f"allow_{action}"):
             emit({"hookSpecificOutput": {
                 "hookEventName": "PreToolUse", "permissionDecision": "deny",
@@ -213,9 +187,9 @@ def on_pretool(data):
             "permissionDecisionReason": f"Paid gate: this command {reason}. It may spend paid API credits."}})
 
 
-# ---------- PostToolUse (Bash) ----------
+# ---------- PostToolUse (Bash, PowerShell) ----------
 def on_posttool(data):
-    if data.get("tool_name") != "Bash":
+    if data.get("tool_name") not in SHELL_TOOLS:
         return
     cmd = (data.get("tool_input") or {}).get("command", "") or ""
     resp = data.get("tool_response")
@@ -235,7 +209,7 @@ def on_stop(data):
     ledger = ledger_path(data)
     if not os.path.exists(ledger):
         return
-    with open(ledger, errors="ignore") as fh:
+    with open(ledger, errors="ignore", encoding="utf-8") as fh:
         open_items = [l.strip() for l in fh if re.match(r"\s*-\s*\[\s\]", l)]
     if not open_items:
         return

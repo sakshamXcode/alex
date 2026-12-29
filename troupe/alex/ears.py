@@ -453,7 +453,7 @@ def transcribe(pcm, cfg):
             w.setframerate(RATE)
             w.writeframes(bytes(pcm))
         out = subprocess.run([cfg["whisper_bin"], "-m", cfg["whisper_model"], "-f", wav, "-nt", "-otxt"],
-                             capture_output=True, text=True, timeout=60)
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         text = out.stdout.strip()
         txt = wav + ".txt"
         if not text and os.path.exists(txt):

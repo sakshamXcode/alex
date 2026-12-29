@@ -61,6 +61,7 @@ def _claude_pid():
                 return None            # Windows: roster() falls back to how recently the session was heard from
             try:
                 out = subprocess.run(["ps", "-o", "ppid=,comm=", "-p", str(pid)], capture_output=True, text=True,
+                    encoding="utf-8", errors="replace",
                                      timeout=2).stdout.split(None, 1)
                 if "claude" in os.path.basename(out[1].strip()):
                     return pid
@@ -292,7 +293,8 @@ def main(argv):
         print(install(remove=mode == "uninstall"))
         return 0
     try:
-        out = on_hook(json.load(sys.stdin))
+        stream = getattr(sys.stdin, "buffer", None)     # the hook sends UTF-8 on every OS
+        out = on_hook(json.loads(stream.read().decode("utf-8-sig", "replace") if stream else sys.stdin.read()))
         if out:
             print(json.dumps(out))
     except Exception as exc:          # a session must never break because ALEX could not listen

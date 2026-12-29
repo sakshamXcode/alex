@@ -1,6 +1,6 @@
 /* troupe — SPACE skin. Loaded after theme.css + home.css; re-tokens the bubblegum palette into deep space.
    Glass panels, thin glowing borders, planets as widget badges, ALEX in an astronaut helmet. */
-@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+@import url("fonts.css");
 
 :root, [data-theme="dark"], [data-theme="light"] {
   --base: #02030a; --surface: rgba(10, 15, 38, .72); --surface-2: rgba(30, 40, 90, .55); --ink: #e8eeff; --muted: #94a3d6; --line: rgba(120, 160, 255, .28);

@@ -7,6 +7,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
+from troupe import osal
 from troupe.face.claude_chat import find_claude
 from troupe.face.codex_chat import find_codex
 
@@ -145,12 +146,13 @@ class GeminiCliChat:
     def send(self, chat_id, text):
         import subprocess
         def work():
-            cmd = [shutil.which("gemini"), "--output-format", "json", "--approval-mode", "default",
-                   "--prompt", self.system_prompt + "\n\nUser: " + text]
-            if self.cfg.get("model"):
-                cmd += ["--model", self.cfg["model"]]
             try:
-                out = subprocess.run(cmd, capture_output=True, text=True, timeout=120, cwd=os.path.expanduser("~"))
+                cmd = [*osal.program(shutil.which("gemini") or "gemini"), "--output-format", "json", "--approval-mode", "default",
+                       "--prompt", self.system_prompt + "\n\nUser: " + text]
+                if self.cfg.get("model"):
+                    cmd += ["--model", self.cfg["model"]]
+                out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                    timeout=120, cwd=os.path.expanduser("~"))
                 if out.returncode:
                     raise RuntimeError(out.stderr[-200:] or "Gemini CLI failed")
                 data = json.loads(out.stdout)
@@ -185,11 +187,12 @@ class CodexCliChat:
         def work():
             usage, answers = {}, []
             try:
-                cmd = [find_codex(self.cfg), "exec", "--json", "--sandbox", "read-only"]
+                cmd = [*osal.program(find_codex(self.cfg)), "exec", "--json", "--sandbox", "read-only"]
                 if self.cfg.get("model"):
                     cmd += ["--model", self.cfg["model"]]
                 cmd.append(self.system_prompt + "\n\nUser: " + text)
-                out = subprocess.run(cmd, capture_output=True, text=True, timeout=300, cwd=os.path.expanduser("~"))
+                out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                    timeout=300, cwd=os.path.expanduser("~"))
                 for line in out.stdout.splitlines():
                     try:
                         ev = json.loads(line)

@@ -25,7 +25,7 @@ def base_url():
 
 def read_token():
     try:
-        with open(os.path.join(paths.troupe_home(), "face.token")) as fh:
+        with open(os.path.join(paths.troupe_home(), "face.token"), encoding="utf-8") as fh:
             return fh.read().strip()
     except Exception:
         return ""
@@ -59,7 +59,7 @@ def on_event(data):
     if post("/api/hook", data, timeout=1) is not None:
         return
     try:
-        with open(inbox_path(), "a") as fh:
+        with open(inbox_path(), "a", encoding="utf-8") as fh:
             fh.write(json.dumps({"ts": time.time(), "hook": data}) + "\n")
     except Exception:
         pass

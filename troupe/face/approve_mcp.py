@@ -12,6 +12,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
+from troupe import stdio  # noqa: E402
 from troupe.face import hookcmd  # noqa: E402
 
 PROTOCOL_VERSION = "2024-11-05"
@@ -77,4 +78,5 @@ def serve(stdin=None, stdout=None):
 
 
 if __name__ == "__main__":
+    stdio.utf8()
     sys.exit(serve())

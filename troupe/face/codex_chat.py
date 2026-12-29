@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import threading
 
+from .. import osal
 from .approvals import Approvals
 
 ANSWER_TIMEOUT = 600
@@ -34,6 +35,8 @@ def find_codex(settings=None):
     found = shutil.which("codex")
     if found:
         return found
+    if osal.OS == "windows":
+        return None
     # User systemd services do not inherit the shell's NVM PATH. Search the
     # installed CLIs directly so Face and ALEX can use Codex after login.
     pattern = os.path.expanduser("~/.nvm/versions/node/v*/bin/codex")
@@ -80,8 +83,9 @@ class CodexChat:
             binary = find_codex(self.settings)
             if not binary:
                 raise RuntimeError("codex CLI not found (set codex_bin in settings)")
-            self._proc = subprocess.Popen([binary, "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                          stderr=subprocess.DEVNULL, text=True, bufsize=1)
+            self._proc = subprocess.Popen([*osal.program(binary), "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                          stderr=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace",
+                                          bufsize=1, **osal.no_window_kwargs())
             proc = self._proc
         threading.Thread(target=self._read, args=(proc,), daemon=True).start()
         self._request("initialize", {"clientInfo": {"name": "troupe-face", "title": "troupe Face", "version": "0.1.0"}})
@@ -366,7 +370,7 @@ class CodexChat:
         path = os.path.expanduser(self.settings.get("codex_index") or "~/.codex/session_index.jsonl")
         rows = []
         try:
-            with open(path) as fh:
+            with open(path, encoding="utf-8") as fh:
                 for line in fh:
                     try:
                         r = json.loads(line)
@@ -390,7 +394,8 @@ class CodexChat:
             raise RuntimeError("codex CLI not found (set codex_bin in settings)")
         chat = {"id": f"exec-{os.getpid()}-{threading.get_ident()}", "cwd": cwd}
         self._emit(chat, "chat_message", prompt, role="user", text=prompt)
-        proc = subprocess.run([binary, "exec", "--json", prompt], cwd=cwd or None, capture_output=True, text=True)
+        proc = subprocess.run([*osal.program(binary), "exec", "--json", prompt], cwd=cwd or None, capture_output=True, text=True,
+            encoding="utf-8", errors="replace")
         for line in proc.stdout.splitlines():
             try:
                 ev = json.loads(line)

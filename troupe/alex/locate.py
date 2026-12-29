@@ -40,7 +40,8 @@ def system_timezone():
     if "zoneinfo/" in real:
         return real.split("zoneinfo/", 1)[1]
     try:
-        out = subprocess.run(["timedatectl", "show", "-p", "Timezone", "--value"], capture_output=True, text=True, timeout=3)
+        out = subprocess.run(["timedatectl", "show", "-p", "Timezone", "--value"], capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=3)
         return out.stdout.strip() if out.returncode == 0 else ""
     except (OSError, subprocess.SubprocessError):
         return ""

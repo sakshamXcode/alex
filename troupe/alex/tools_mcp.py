@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 import uuid
 
-from .. import bus, paths
+from .. import bus, paths, stdio
 from . import memory
 from .workers import mail as mail_worker
 from .workers import weather as weather_worker
@@ -597,4 +597,5 @@ def run(argv=None):
 
 
 if __name__ == "__main__":
+    stdio.utf8()
     sys.exit(run())

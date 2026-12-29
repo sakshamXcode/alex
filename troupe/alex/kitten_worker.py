@@ -84,7 +84,7 @@ def main(args):
             out.flush()
         return 0
 
-    text = sys.stdin.read().strip()
+    text = sys.stdin.buffer.read().decode("utf-8", "replace").strip()
     if not text:
         return 0
     for block in audio_parts(text):

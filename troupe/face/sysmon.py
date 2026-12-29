@@ -549,7 +549,8 @@ def act(pid, start, action, who="face"):
     try:
         if action == "stop" and proc["group"] == "ai" and _bg_session_id(proc) and shutil.which("claude"):
             sid = _bg_session_id(proc)
-            out = subprocess.run([shutil.which("claude"), "stop", sid], capture_output=True, text=True, timeout=30)
+            out = subprocess.run([*osal.program(shutil.which("claude")), "stop", sid], capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=30)
             if out.returncode != 0:
                 return done(False, "claude stop failed: " + (out.stderr or out.stdout).strip()[:120], raw["name"])
             _stop_requested[key] = time.time()

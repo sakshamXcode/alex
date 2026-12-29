@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the tested offline KittenTTS Micro voice under ~/.troupe/alex.
+"""Install the tested offline KittenTTS Micro voice in ALEX's own folder: python bin/install-kitten-voice
 
 Only prebuilt Python wheels are installed. No coding-model or paid API is used.
 """
@@ -32,11 +32,14 @@ def digest(path):
 def main():
     if sys.version_info < (3, 10):
         raise SystemExit("KittenTTS requires Python 3.10 or newer")
-    root = Path(os.environ.get("TROUPE_HOME") or Path.home() / ".troupe") / "alex"
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from troupe import paths
+    from troupe.alex import settings
+    root = Path(paths.alex_dir())
     runtime = root / "kitten-runtime"
     model_dir = root / "kitten-micro"
     model_dir.mkdir(parents=True, exist_ok=True)
-    python = runtime / "bin" / "python"
+    python = runtime / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     if not python.exists():
         venv.EnvBuilder(with_pip=True).create(runtime)
     check = subprocess.run([str(python), "-c",
@@ -63,8 +66,6 @@ def main():
         finally:
             temp.unlink(missing_ok=True)
 
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from troupe.alex import settings
     for key, value in (("kitten_python", str(python)),
                        ("kitten_model_dir", str(model_dir)),
                        ("kitten_voice", "bruno"), ("kitten_speed", 1.1),

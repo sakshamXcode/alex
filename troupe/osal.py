@@ -5,6 +5,7 @@ Callers never test sys.platform themselves; they ask this module. Every function
 
     OS                                   "linux" | "macos" | "windows"
     python_exe() / self_cmd(*args)       argv that runs this package's CLI without relying on a shebang
+    program(path)                        argv that starts another program (Windows: never through a .cmd)
     detach_kwargs()                      Popen kwargs for a process that outlives its parent
     autostart_install/remove/status      user-level login start (systemd --user / XDG autostart, LaunchAgent,
                                          Startup folder). Never called implicitly; never needs admin/sudo.
@@ -52,7 +53,8 @@ _CREATE_NEW_CONSOLE = 0x00000010
 def _run(argv, timeout=5, **kw):
     """subprocess.run that never raises: CompletedProcess or None."""
     try:
-        return subprocess.run(argv, capture_output=True, text=True, timeout=timeout, **kw)
+        return subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=timeout, **kw)
     except (OSError, subprocess.SubprocessError, ValueError):
         return None
 
@@ -96,6 +98,31 @@ def self_cmd(*args, windowless=False):
     if os.path.isfile(launcher):
         return [python_exe(windowless), launcher] + [str(a) for a in args]
     return [python_exe(windowless), "-m", "troupe"] + [str(a) for a in args]
+
+
+def program(path):
+    """argv that starts the program at `path`. On Windows npm installs a .cmd in front of the real program; everything passed
+    to a .cmd goes through cmd.exe, which breaks quotes and new lines and can run part of a text as a command. So start what
+    stands behind it, and give scripts the interpreter that a shebang names elsewhere."""
+    if OS != "windows":
+        return [path]
+    kind = os.path.splitext(path)[1].lower()
+    if kind in (".cmd", ".bat"):
+        try:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                named = re.findall(r'"%(?:~dp0|dp0%)[\\/]?([^"%]+)"', fh.read())
+        except OSError:
+            named = []
+        for rel in reversed(named):
+            real = os.path.normpath(os.path.join(os.path.dirname(path), rel))
+            if os.path.basename(real).lower() != "node.exe" and os.path.isfile(real):
+                return program(real)
+        raise RuntimeError(f"{path} hides the real program; set its .exe in ALEX's settings instead")
+    if kind == ".py":
+        return [python_exe(), path]
+    if kind in (".js", ".mjs", ".cjs"):
+        return [shutil.which("node") or "node", path]
+    return [path]
 
 
 def self_env(base=None):
@@ -779,6 +806,7 @@ def parse_ps_mac(main_out, comm_out=""):
 
 WIN_PS_SCRIPT = (
     "$ErrorActionPreference='SilentlyContinue'; $e=[datetime]'1970-01-01';"
+    "try{[Console]::OutputEncoding=[Text.Encoding]::UTF8}catch{};"
     "Get-CimInstance Win32_Process | ForEach-Object { [pscustomobject]@{"
     "pid=[int]$_.ProcessId; ppid=[int]$_.ParentProcessId; name=$_.Name; cmd=$_.CommandLine; exe=$_.ExecutablePath;"
     "ws=[int64]$_.WorkingSetSize; k=[int64]$_.KernelModeTime; u=[int64]$_.UserModeTime; sid=[int]$_.SessionId;"

@@ -45,7 +45,7 @@ def find_claude(settings=None):
     if found:
         return found
     pattern = os.path.expanduser("~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude")
-    hits = sorted(glob.glob(pattern), key=_version_key)
+    hits = sorted(glob.glob(pattern + (".exe" if osal.OS == "windows" else "")), key=_version_key)
     return hits[-1] if hits else None
 
 
@@ -69,7 +69,7 @@ def face_settings(effort=None, route="mcp_tool", guard=False):
     if guard:                     # chats ALEX runs: system config, secrets, off-limits folders, commit and push are refused
         rails = os.path.join(paths.PACKAGE_DIR, "alex", "rails.py")
         cfg["disableAllHooks"] = False      # the command line outranks settings files, so none can turn this off
-        cfg["hooks"]["PreToolUse"].append({"matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit|Read|Grep|"
+        cfg["hooks"]["PreToolUse"].append({"matcher": "Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit|Read|Grep|"
                                                       "WebFetch|mcp__.*", "hooks": [{
             "type": "command", "command": osal.hook_shell_join([sys.executable, rails]), "timeout": 10}]})
     if route == "hook":
@@ -152,7 +152,7 @@ class ClaudeChat:
         binary = find_claude(self.settings)
         if not binary:
             raise RuntimeError("claude CLI not found (set claude_bin in settings)")
-        args = [binary, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
+        args = [*osal.program(binary), "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
                 "--include-partial-messages", "--include-hook-events", "--forward-subagent-text"]
         if chat["resumed"]:
             args += ["--resume", chat["session_id"]]
@@ -182,7 +182,8 @@ class ClaudeChat:
         env = dict(os.environ, **chat_env(chat))   # hooks (AskUserQuestion, approve route) read these too
         env["PATH"] = user_path(env.get("PATH", ""))
         proc = subprocess.Popen(self._args(chat), cwd=chat["cwd"] or None, env=env, stdin=subprocess.PIPE,
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1)
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
+                                errors="replace", bufsize=1, **osal.no_window_kwargs())
         chat["proc"] = proc
         threading.Thread(target=self._read_out, args=(chat, proc), daemon=True).start()
         threading.Thread(target=self._read_err, args=(chat, proc), daemon=True).start()

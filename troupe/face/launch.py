@@ -115,7 +115,7 @@ def desktop_environment():
         return env
     try:
         result = subprocess.run(["systemctl", "--user", "show-environment"],
-                                capture_output=True, text=True, timeout=2)
+                                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=2)
     except (OSError, subprocess.SubprocessError):
         return env
     if result.returncode:

@@ -87,7 +87,7 @@ class Approvals:
 
     @staticmethod
     def rule_key(payload):
-        """What "Allow for session" covers: this chat + this tool. Bash is kept to the exact command, so allowing
+        """What "Allow for session" covers: this chat + this tool. A shell is kept to the exact command, so allowing
         `git status` never lets a later `rm -rf` through."""
         payload = payload or {}
         owner = payload.get("chat_id") or payload.get("session") or ""
@@ -95,7 +95,7 @@ class Approvals:
         if not owner or not tool:
             return None
         inp = payload.get("input") if isinstance(payload.get("input"), dict) else {}
-        if tool == "Bash":
+        if tool in ("Bash", "PowerShell"):
             tool += ":" + " ".join(str(inp.get("command") or "").split())
         return (owner, tool)
 

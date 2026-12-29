@@ -18,8 +18,8 @@ from . import osal, paths
 ALL_TARGETS = ("claude", "codex", "gemini")
 HOOKS = (  # (event, matcher, subcommand)
     ("UserPromptSubmit", None, "prompt"),
-    ("PreToolUse", "Bash", "pretool"),
-    ("PostToolUse", "Bash", "posttool"),
+    ("PreToolUse", "Bash|PowerShell", "pretool"),
+    ("PostToolUse", "Bash|PowerShell", "posttool"),
     ("Stop", None, "stop"),
 )
 MCP_ARGS = ["-m", "troupe", "bus", "serve"]
@@ -79,11 +79,12 @@ def merge_claude_hooks(data, wanted=None):
             raise InvalidConfig(f"hooks.{event} is not a list")
         # matches `-m troupe hook x`, `bin/troupe hook x` and a quoted `".../bin/troupe" hook x` (Windows)
         marker = re.compile(r"troupe['\"]? hook " + re.escape(sub) + r"(?!\w)")
-        present = any(
-            isinstance(e, dict) and isinstance(e.get("hooks"), list)
-            and any(isinstance(h, dict) and marker.search(str(h.get("command", ""))) for h in e["hooks"])
-            for e in entries)
+        present = [e for e in entries if isinstance(e, dict) and isinstance(e.get("hooks"), list)
+                   and any(isinstance(h, dict) and marker.search(str(h.get("command", ""))) for h in e["hooks"])]
         if present:
+            for e in present:       # an older install guarded only Bash
+                if matcher and e.get("matcher") == "Bash" and len(e["hooks"]) == 1:
+                    e["matcher"] = matcher
             continue
         entry = {"hooks": [{"type": "command", "command": hook_command(sub)}]}
         if matcher:
@@ -171,7 +172,7 @@ def _codex(dry_run, global_codex, out):
 def roster_targets(repo):
     """Targets picked in `troupe init`, or [] when there is no roster yet."""
     try:
-        with open(os.path.join(repo, ".troupe", "roster.json")) as fh:
+        with open(os.path.join(repo, ".troupe", "roster.json"), encoding="utf-8") as fh:
             picked = (json.load(fh) or {}).get("targets") or []
     except Exception:
         return []
@@ -181,7 +182,7 @@ def roster_targets(repo):
 def roster_hooks(repo):
     """Hook subcommands the roster's profile wants (lite skips posttool), or None = all."""
     try:
-        with open(os.path.join(repo, ".troupe", "roster.json")) as fh:
+        with open(os.path.join(repo, ".troupe", "roster.json"), encoding="utf-8") as fh:
             picked = (json.load(fh) or {}).get("hooks")
     except Exception:
         return None
@@ -325,6 +326,8 @@ def _link_vscode(home, dry_run, out):
         os.symlink(src, dest, target_is_directory=True)
     except (OSError, NotImplementedError):      # Windows without Developer Mode cannot symlink: copy instead
         shutil.copytree(src, dest)
+        with open(os.path.join(dest, "root.txt"), "w", encoding="utf-8") as fh:    # a copy cannot find bin/troupe by itself
+            fh.write(package_root())
         print(f"copied {src} -> {dest}\nreload VS Code to see the Face button", file=out)
         return True
     print(f"linked {dest} -> {src}\nreload VS Code to see the Face button", file=out)

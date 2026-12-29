@@ -62,6 +62,7 @@ def _git(repo, *args):
     env = dict(os.environ, LC_ALL="C", GIT_OPTIONAL_LOCKS="0")
     try:
         out = subprocess.run(["git", "--no-optional-locks", "-C", repo] + list(args), capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
                              timeout=5, env=env)
         return out.stdout if out.returncode == 0 else ""
     except (OSError, subprocess.SubprocessError):

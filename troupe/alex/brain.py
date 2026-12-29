@@ -75,7 +75,7 @@ def restart(delay=15.0):
     import signal
     time.sleep(max(0.0, delay))
     try:
-        with open(_pid_path()) as fh:
+        with open(_pid_path(), encoding="utf-8") as fh:
             pid = fh.read().strip()
         if _is_brain_pid(pid):
             os.kill(int(pid), signal.SIGTERM)
@@ -99,7 +99,7 @@ def ensure_running(settle=0.6):
         return False
     with _start_lock:
         try:
-            with open(_pid_path()) as fh:
+            with open(_pid_path(), encoding="utf-8") as fh:
                 if _is_brain_pid(fh.read().strip()):
                     last_error = ""
                     return True
@@ -118,7 +118,7 @@ def ensure_running(settle=0.6):
         except OSError as exc:
             last_error = f"I could not start the brain: {exc}"
             return False
-        with open(_pid_path(), "w") as fh:
+        with open(_pid_path(), "w", encoding="utf-8") as fh:
             fh.write(str(proc.pid))
         time.sleep(settle)          # an instant crash (bad CLI, no login) shows up here
         if proc.poll() is not None:
@@ -155,6 +155,8 @@ def _sock_path():
 
 def nudge():
     """Wake the brain loop at once (unix datagram); a lost nudge only costs the 1 s fallback poll."""
+    if not hasattr(socket, "AF_UNIX"):      # Windows: the poll is all there is
+        return False
     try:
         s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
         s.settimeout(0.2)
@@ -302,7 +304,7 @@ class Hub:
 
 
 WEB_TOOLS = ("WebSearch", "WebFetch")
-HANDS_ON_TOOLS = ("Read", "Grep", "Glob", "Edit", "Write", "Bash")
+HANDS_ON_TOOLS = ("Read", "Grep", "Glob", "Edit", "Write", "Bash") + (("PowerShell",) if osal.OS == "windows" else ())
 
 
 def brain_tools(cfg=None):
@@ -522,7 +524,7 @@ def run(argv=None):
         except Exception:
             pass
         raise
-    with open(_pid_path(), "w") as fh:
+    with open(_pid_path(), "w", encoding="utf-8") as fh:
         fh.write(str(os.getpid()))
     print("alex brain: running (cwd = home)", flush=True)
     note = continuity.take_restart_note()
@@ -534,9 +536,10 @@ def run(argv=None):
             os.unlink(_sock_path())
         except OSError:
             pass
-        wake = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
-        wake.bind(_sock_path())
-        wake.settimeout(POLL_SECONDS)
+        if hasattr(socket, "AF_UNIX"):
+            wake = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+            wake.bind(_sock_path())
+            wake.settimeout(POLL_SECONDS)
     except OSError:
         wake = None                     # no socket: plain polling still works
     warm_at = 0.0

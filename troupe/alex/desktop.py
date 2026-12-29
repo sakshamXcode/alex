@@ -104,7 +104,8 @@ def _locked():
     try:
         out = subprocess.run(["gdbus", "call", "--session", "--dest", "org.gnome.ScreenSaver", "--object-path",
                               "/org/gnome/ScreenSaver", "--method", "org.gnome.ScreenSaver.GetActive"],
-                             capture_output=True, text=True, timeout=5, env=launch.desktop_environment())
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5,
+                                 env=launch.desktop_environment())
         return "true" in out.stdout
     except (OSError, subprocess.SubprocessError):
         return False

@@ -163,7 +163,8 @@ def preflight(repo=None, run_tests=True):
         for path in glob.glob(os.path.join(web, "**", "*.js"), recursive=True):
             if os.sep + "vendor" + os.sep in path:
                 continue
-            done = subprocess.run([node, "--check", path], capture_output=True, text=True, timeout=30)
+            done = subprocess.run([node, "--check", path], capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=30)
             if done.returncode:
                 return False, f"{os.path.relpath(path, repo)}: {done.stderr.strip()[-300:]}"
     with tempfile.TemporaryDirectory() as home:     # tests never see the real ~/.troupe, ~/.claude or the screen
@@ -176,7 +177,8 @@ def preflight(repo=None, run_tests=True):
             cmds.append([sys.executable, "-m", "unittest", "discover", "-s", "tests"])
         for cmd in cmds:
             try:
-                done = subprocess.run(cmd, cwd=repo, env=env, capture_output=True, text=True, timeout=300)
+                done = subprocess.run(cmd, cwd=repo, env=env, capture_output=True, text=True, encoding="utf-8",
+                    errors="replace", timeout=300)
             except subprocess.TimeoutExpired:
                 return False, "the tests took more than 5 minutes"
             if done.returncode:
@@ -199,7 +201,7 @@ def request(reason, next_step="", was_running=None, undo=False, delay=12):
         cmd.append("--undo")
     continuity.note_restart(reason=str(reason)[:1000], next_step=str(next_step or "")[:1000], status="pending",
                             was_running=was_running or [], requested_at=time.time())
-    done = subprocess.run(cmd, capture_output=True, text=True, timeout=20)
+    done = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
     if done.returncode:
         return {"ok": False, "error": "a restart is already under way" if "already" in done.stderr
                 else done.stderr.strip()[-300:]}
@@ -214,7 +216,8 @@ def _face(method, path, payload=None, timeout=5):
 
 
 def _systemctl(*args):
-    return subprocess.run(["systemctl", "--user", *args], capture_output=True, text=True, timeout=40)
+    return subprocess.run(["systemctl", "--user", *args], capture_output=True, text=True, encoding="utf-8",
+        errors="replace", timeout=40)
 
 
 def _service_active():
@@ -238,7 +241,7 @@ def healthy(wait=25):
 def restart_services():
     from . import brain                  # a brain started outside the service would otherwise keep the old code
     try:
-        with open(brain._pid_path()) as fh:
+        with open(brain._pid_path(), encoding="utf-8") as fh:
             pid = fh.read().strip()
         if brain._is_brain_pid(pid):
             os.kill(int(pid), signal.SIGTERM)

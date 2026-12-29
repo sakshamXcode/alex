@@ -208,7 +208,7 @@ def list_files(cwd, q, limit=50):
     names = []
     try:
         out = subprocess.run(["git", "-C", cwd, "ls-files", "-co", "--exclude-standard"], capture_output=True,
-                             text=True, timeout=10)
+                             text=True, encoding="utf-8", errors="replace", timeout=10)
         if out.returncode == 0:
             names = out.stdout.splitlines()[:200000]
     except (OSError, subprocess.SubprocessError):
@@ -944,7 +944,7 @@ class FaceServer:
             try:
                 cid = mgr.start(self.tracker_workdir(), model=t.get("model") or cfg.get("tracker_model") or "haiku",
                                 mode="manual", allowed_tools=["WebSearch", "WebFetch", "TodoWrite"],
-                                disallowed_tools=["Bash", "Edit", "Write", "MultiEdit", "NotebookEdit", "Task", "Agent",
+                                disallowed_tools=["Bash", "PowerShell", "Edit", "Write", "MultiEdit", "NotebookEdit", "Task", "Agent",
                                                   "Read", "Glob", "Grep"],
                                 title=f"Tracker: {t['name']}", guard=True)
                 self.chat_owner[cid] = "claude"

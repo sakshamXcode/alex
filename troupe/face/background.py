@@ -63,7 +63,7 @@ class Background:
         binary = find_claude(self.settings)
         if not binary:
             raise RuntimeError("claude CLI not found (set claude_bin in settings)")
-        return binary
+        return osal.program(binary)
 
     def _emit(self, **event):
         try:
@@ -73,7 +73,8 @@ class Background:
 
     # ---------- polling ----------
     def fetch(self):
-        out = self._run([self._claude(), "agents", "--json", "--all"], capture_output=True, text=True, timeout=15)
+        out = self._run([*self._claude(), "agents", "--json", "--all"], capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=15)
         if out.returncode != 0:
             raise RuntimeError(_clip(out.stderr or out.stdout))
         data = json.loads(out.stdout or "[]")
@@ -132,12 +133,13 @@ class Background:
         if action not in ACTIONS:
             return {"ok": False, "output": f"unknown action {action}"}
         if action == "attach":
-            return self._terminal([self._claude(), "attach", session_id], cwd)
-        out = self._run([self._claude(), action, session_id], capture_output=True, text=True, timeout=30, cwd=cwd or None)
+            return self._terminal([*self._claude(), "attach", session_id], cwd)
+        out = self._run([*self._claude(), action, session_id], capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=30, cwd=cwd or None)
         return {"ok": out.returncode == 0, "output": (out.stdout or "") + (out.stderr or "")}
 
     def open_terminal(self, session_id, cwd=None, remote_control=False):
-        argv = [self._claude()] + (["--remote-control"] if remote_control else []) + ["--resume", session_id]
+        argv = self._claude() + (["--remote-control"] if remote_control else []) + ["--resume", session_id]
         return self._terminal(argv, cwd)
 
     def open_terminal_rc(self, session_id, cwd=None):

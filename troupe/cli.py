@@ -2,6 +2,8 @@
 import importlib
 import sys
 
+from troupe.stdio import utf8
+
 # command -> (module, argv prefix passed to module.run)
 COMMANDS = {
     "init":    ("wizard",  [],          "Interactive setup: pick roles, name workers, choose AI tools"),
@@ -48,6 +50,7 @@ def alex_usage():
 
 def alex_main(argv=None):
     """Entry for the `alex` launcher (bin/alex, bin/alex.cmd)."""
+    utf8()
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "alex":            # `alex alex ears` == `alex ears` (self_cmd may add the prefix)
         argv.pop(0)
@@ -62,6 +65,7 @@ def alex_main(argv=None):
 
 
 def main(argv=None):
+    utf8()
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] in ("-h", "--help", "help"):
         print(usage())

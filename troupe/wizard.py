@@ -204,7 +204,7 @@ def update_gitignore(root):
     path = os.path.join(root, ".gitignore")
     text = ""
     if os.path.exists(path):
-        with open(path, "r", newline="") as fh:
+        with open(path, "r", newline="", encoding="utf-8") as fh:
             text = fh.read()
     have = {ln.strip() for ln in text.splitlines()}
     missing = [ln for ln in GITIGNORE_LINES if ln not in have]
@@ -214,7 +214,7 @@ def update_gitignore(root):
     if text and not text.endswith("\n"):
         text += nl
     text += nl.join(missing) + nl
-    with open(path, "w", newline="") as fh:
+    with open(path, "w", newline="", encoding="utf-8") as fh:
         fh.write(text)
 
 
@@ -347,7 +347,7 @@ def run(argv):
         apply_profile(cfg, profile)   # before the config file, so the file's roles adjust it
         given.add("profile")
     if config_file:
-        with open(config_file, "r") as fh:
+        with open(config_file, "r", encoding="utf-8") as fh:
             extra = json.load(fh)
         if profile:
             extra.pop("profile", None)
@@ -378,12 +378,12 @@ def run(argv):
     prev = None
     if os.path.exists(roster_path):
         try:
-            with open(roster_path) as fh:
+            with open(roster_path, encoding="utf-8") as fh:
                 prev = json.load(fh)
         except (OSError, ValueError):
             prev = None
     roster = build_roster(cfg, prev=prev)
-    with open(roster_path, "w") as fh:
+    with open(roster_path, "w", encoding="utf-8") as fh:
         json.dump(roster, fh, indent=2)
         fh.write("\n")
     update_gitignore(root)

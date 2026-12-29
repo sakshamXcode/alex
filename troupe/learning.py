@@ -26,7 +26,7 @@ def _blank_state():
 def config(cwd=None):
     cfg = dict(DEFAULTS)
     try:
-        with open(os.path.join(paths.repo_dir(cwd), "roster.json")) as fh:
+        with open(os.path.join(paths.repo_dir(cwd), "roster.json"), encoding="utf-8") as fh:
             learning = (json.load(fh) or {}).get("learning") or {}
         for key in DEFAULTS:
             if isinstance(learning.get(key), int) and learning[key] > 0:
@@ -43,7 +43,7 @@ def _state_path(cwd=None):
 def load_state(cwd=None):
     state = _blank_state()
     try:
-        with open(_state_path(cwd)) as fh:
+        with open(_state_path(cwd), encoding="utf-8") as fh:
             state.update(json.load(fh))
     except Exception:
         pass
@@ -52,7 +52,7 @@ def load_state(cwd=None):
 
 def save_state(state, cwd=None):
     try:
-        with open(_state_path(cwd), "w") as fh:
+        with open(_state_path(cwd), "w", encoding="utf-8") as fh:
             json.dump(state, fh, indent=2)
     except Exception:
         pass
@@ -62,7 +62,7 @@ def count_lessons(cwd=None):
     total = 0
     for path in glob.glob(os.path.join(paths.repo_dir(cwd), "lessons", "*.md")):
         try:
-            with open(path, errors="ignore") as fh:
+            with open(path, errors="ignore", encoding="utf-8") as fh:
                 total += sum(1 for line in fh if line.startswith("- "))
         except Exception:
             pass
@@ -71,7 +71,7 @@ def count_lessons(cwd=None):
 
 def repo_lesson_lines(cwd=None):
     try:
-        with open(os.path.join(paths.repo_dir(cwd), "lessons", "_repo.md"), errors="ignore") as fh:
+        with open(os.path.join(paths.repo_dir(cwd), "lessons", "_repo.md"), errors="ignore", encoding="utf-8") as fh:
             return sum(1 for _ in fh)
     except Exception:
         return 0
@@ -80,7 +80,7 @@ def repo_lesson_lines(cwd=None):
 def _git(args, cwd):
     try:
         out = subprocess.run(["git"] + args, cwd=paths.repo_root(cwd), capture_output=True,
-                             text=True, timeout=5)
+                             text=True, encoding="utf-8", errors="replace", timeout=5)
         return out.stdout.strip() if out.returncode == 0 else ""
     except Exception:
         return ""

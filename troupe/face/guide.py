@@ -9,7 +9,7 @@ import threading
 import uuid
 from pathlib import Path
 
-from troupe import paths
+from troupe import osal, paths
 from troupe.face import guide_content
 
 _LOCK = threading.RLock()
@@ -161,10 +161,11 @@ def _claude_answer(row):
               "\nSource files: " + ", ".join(row["files"]) +
               "\nExplain plainly to a junior developer. Use only these facts; say when evidence is missing. "
               "Name the source files behind each part. Do not claim to have executed code.")
-    cmd = [binary, "-p", "--output-format", "json", "--model", "haiku",
+    cmd = [*osal.program(binary), "-p", "--output-format", "json", "--model", "haiku",
            "--tools", "", "--permission-mode", "dontAsk", "--permission-prompts", "none",
            "--no-session-persistence", "--max-budget-usd", "0.05", prompt]
-    out = subprocess.run(cmd, capture_output=True, text=True, timeout=90, cwd=tempfile.gettempdir())
+    out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90,
+        cwd=tempfile.gettempdir())
     if out.returncode:
         raise RuntimeError((out.stderr or "Claude could not answer")[-300:])
     try:

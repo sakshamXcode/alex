@@ -53,7 +53,8 @@ def _systemctl(*args):
     if not exe:
         return None
     try:
-        out = subprocess.run([exe, "--user", *args], capture_output=True, text=True, timeout=5)
+        out = subprocess.run([exe, "--user", *args], capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=5)
     except (OSError, subprocess.SubprocessError):
         return None
     return (out.stdout.strip() or out.stderr.strip() or "unknown").splitlines()[0]

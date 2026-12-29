@@ -17,7 +17,7 @@ export default {
           ${m.flagged ? '<span class="tag warn">flagged</span>' : ''}${m.needs_reply ? '<span class="tag acc">reply</span>' : ''}</div>
           <div class="item-m"><span>${ctx.esc(m.from || '')}</span>${m.at ? `<span>${ctx.ago(m.at)}</span>` : ''}</div>
           ${m.summary ? `<div class="muted small clamp2">${ctx.esc(m.summary)}</div>` : ''}
-          <div class="item-a">${m.link || m.web_link ? `<a class="btn" href="${ctx.esc(m.link || m.web_link)}" target="_blank" rel="noopener noreferrer">Open in Outlook</a>` : ''}<button class="btn draft">Draft a reply</button></div></li>`).join('')}</ul>`;
+          <div class="item-a">${ctx.safeUrl(m.link || m.web_link) ? `<a class="btn" href="${ctx.esc(m.link || m.web_link)}" target="_blank" rel="noopener noreferrer">Open in Outlook</a>` : ''}<button class="btn draft">Draft a reply</button></div></li>`).join('')}</ul>`;
     };
     body.addEventListener('click', (e) => {
       const li = e.target.closest('li[data-i]'); if (!li || !e.target.closest('.draft')) return;

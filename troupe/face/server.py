@@ -5,6 +5,8 @@ Construct `FaceServer(...)` in tests; `run(argv)` is the CLI entry. If a connect
 answer 503 and the rest of the server keeps working.
 """
 import argparse
+import base64
+import hashlib
 import hmac
 import json
 import mimetypes
@@ -1548,6 +1550,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Referrer-Policy", "no-referrer")
+        if ctype.startswith("text/html"):
+            self.send_header("Content-Security-Policy", page_policy(body))
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         self.end_headers()
@@ -1624,6 +1630,15 @@ class Handler(BaseHTTPRequestHandler):
         with open(full, "rb") as fh:
             data = fh.read()
         self._send(200, data, ctype + ("; charset=utf-8" if ctype.startswith("text/") else ""), {"Cache-Control": "no-cache"})
+
+
+def page_policy(html):
+    """What a page may load: only what this server serves. Its own inline scripts are named by their hash, so text from a feed, a mail or
+    a chat that ever slips into a page cannot run, and no website can put a page in a frame to steal a tap."""
+    own = re.findall(rb"<script>(.*?)</script>", html.replace(b"\r\n", b"\n"), re.S)   # browsers hash the text with plain line ends
+    hashes = " ".join("'sha256-%s'" % base64.b64encode(hashlib.sha256(s).digest()).decode() for s in own)
+    return ("default-src 'self'; script-src 'self' " + hashes + "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; "
+            "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'")
 
 
 def q1(h, name, default=""):

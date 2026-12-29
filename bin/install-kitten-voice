@@ -13,7 +13,8 @@ import venv
 
 
 MODEL = "https://huggingface.co/KittenML/kitten-tts-micro-0.8/resolve/main/"
-WHEEL = "https://github.com/KittenML/KittenTTS/releases/download/0.8/kittentts-0.8.0-py3-none-any.whl"
+WHEEL = ("https://github.com/KittenML/KittenTTS/releases/download/0.8/kittentts-0.8.0-py3-none-any.whl"
+         "#sha256=cba97464da2ec56384b9fc03004449dadbe6d9abd16aa89e98953027854fd7d9")   # pip refuses any other file
 FILES = {
     "config.json": "1f0bd2208348f9211cb0da64fcd1536eb28228571cc6b09e767eb6e203a0a532",
     "kitten_tts_micro_v0_8.onnx": "95481626fee1ba70ce683e69c534fc7cb38433c46ce42d3abbeafb4b9f1a4123",

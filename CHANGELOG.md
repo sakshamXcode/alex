@@ -13,6 +13,8 @@ First public version.
   comes after it, and `rm -rf ~`, a folder that contains guarded things, package installs and `osascript` are refused.
 - PowerShell and cmd commands, `git.exe`, full program paths and Windows paths to off-limits folders are checked like the Bash ones.
 - "Yes" to "Shall I push it?" is an order; "add a push notification button" and "please don’t push" (also with a curly apostrophe) are not.
+- The web pages run only their own scripts, open only web addresses from news and mail, and cannot be shown inside another website.
+- The optional offline voice is installed only if its package has the tested checksum.
 - Text for Gemini and Codex no longer passes through `cmd.exe` on Windows, where a part of it could run as a command.
 
 ### Windows

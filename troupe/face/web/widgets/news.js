@@ -11,7 +11,7 @@ export default {
       if (!d) { body.innerHTML = '<div class="wait">Waiting for the first news update…</div>'; return; }
       if (!items.length) { body.innerHTML = '<div class="wait">No new stories since the last check. <button class="btn ghost refresh-news">Refresh</button></div>'; return; }
       body.innerHTML = `<button class="btn ghost refresh-news" style="margin-bottom:8px">Refresh</button><ul class="list">${items.slice(0, 12).map((it, i) => `<li data-i="${i}">
-        ${it.url ? `<a class="item-t" href="${ctx.esc(it.url)}" target="_blank" rel="noopener noreferrer">${ctx.esc(it.title)}</a>` : `<span class="item-t">${ctx.esc(it.title)}</span>`}
+        ${ctx.safeUrl(it.url) ? `<a class="item-t" href="${ctx.esc(it.url)}" target="_blank" rel="noopener noreferrer">${ctx.esc(it.title)}</a>` : `<span class="item-t">${ctx.esc(it.title)}</span>`}
         <div class="item-m"><span>${ctx.esc(it.source || '')}</span>${it.score != null ? `<span>▲ ${it.score}</span>` : ''}${it.comments != null ? `<span>${it.comments} comments</span>` : ''}
           <span class="spacer"></span><button class="btn ghost more" title="ALEX researches this story">Find more</button>
           <button class="btn ghost save" aria-pressed="${saved.has(String(it.id || it.url))}">${saved.has(String(it.id || it.url)) ? '★ Saved' : '☆ Save'}</button></div>

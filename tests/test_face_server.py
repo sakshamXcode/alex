@@ -335,6 +335,23 @@ class ServerTests(FaceCase):
         conn.request("GET", "/api/state", headers={"Host": "evil.example", "X-Troupe-Token": self.face.token})
         self.assertEqual(conn.getresponse().status, 403)
 
+    def test_pages_only_run_their_own_scripts_and_cannot_be_framed(self):
+        for name in ("/", "/home", "/control", "/guide", "/cosmos", "/live", "/alex"):
+            with urllib.request.urlopen(f"http://127.0.0.1:{self.face.port}{name}", timeout=10) as resp:
+                html, head = resp.read().replace(b"\r\n", b"\n"), resp.headers
+            policy = dict((part.split(" ", 1) for part in head["Content-Security-Policy"].split("; ")))
+            own = html.count(b"<script>")
+            self.assertEqual(policy["script-src"].count("sha256-"), own, name)
+            self.assertNotIn("unsafe-inline", policy["script-src"])
+            self.assertNotRegex(html, rb"<[^>]+\son[a-z]+=", f"{name}: an inline handler would not run")
+            self.assertEqual((policy["frame-ancestors"], head["X-Frame-Options"], head["Referrer-Policy"]), ("'self'", "SAMEORIGIN", "no-referrer"))
+
+    def test_links_from_outside_are_web_addresses_only(self):
+        web = os.path.join(os.path.dirname(server.__file__), "web")
+        for name, guard in (("home.js", "safeUrl(x.url) ?"), ("widgets/news.js", "ctx.safeUrl(it.url) ?"), ("widgets/mail.js", "ctx.safeUrl(m.link || m.web_link) ?")):
+            with open(os.path.join(web, name), encoding="utf-8") as fh:
+                self.assertIn(guard, fh.read(), name)
+
     def test_sse_delivers_emitted_event_and_replays_since(self):
         first = self.face.hub.emit({"kind": "order", "session": "sse1", "summary": "before", "data": {"prompt": "before"}})
         conn = http.client.HTTPConnection("127.0.0.1", self.face.port, timeout=10)

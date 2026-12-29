@@ -22,6 +22,7 @@ try {
 } catch (e) { /* storage blocked: keep the query token in memory */ }
 if (qs.has('t')) { qs.delete('t'); try { history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash); } catch (e) { /* file:// */ } }
 export const getToken = () => token;
+export const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? String(u) : ''); // a link from a feed, a mail or a card: never javascript: or data:
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } return null; };
 export const ago = (ts) => { const s = (Date.now() - (typeof ts === 'number' ? ts * (ts < 1e12 ? 1000 : 1) : Date.parse(ts))) / 1000; if (!ts || Number.isNaN(s)) return ''; return s < 60 ? 'now' : s < 3600 ? `${Math.floor(s / 60)}m` : s < 86400 ? `${Math.floor(s / 3600)}h` : `${Math.floor(s / 86400)}d`; };
@@ -390,7 +391,7 @@ function showCard(a) {
   const el = frame(id, title); $('canvas').appendChild(el);
   const d = a.data || {}; const items = d.items || a.items || [];
   el.querySelector('.w-body').innerHTML = `${a.text || d.text ? `<p style="margin:0 0 8px;font-weight:300;font-size:16px">${esc(a.text || d.text)}</p>` : ''}
-    ${items.length ? `<ul class="list">${items.map((x) => `<li>${x.url ? `<a class="item-t" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title || x.url)}</a>` : `<span class="item-t">${esc(x.title || x.text || x)}</span>`}${x.summary ? `<div class="muted small">${esc(x.summary)}</div>` : ''}</li>`).join('')}</ul>` : ''}
+    ${items.length ? `<ul class="list">${items.map((x) => `<li>${safeUrl(x.url) ? `<a class="item-t" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title || x.url)}</a>` : `<span class="item-t">${esc(x.title || x.text || x)}</span>`}${x.summary ? `<div class="muted small">${esc(x.summary)}</div>` : ''}</li>`).join('')}</ul>` : ''}
     <div class="item-a">${(a.actions || []).map((x, i) => (x.requires_tap ? `<button class="btn tap" data-a="${i}">Tap to confirm · ${esc(x.label || x.id)}</button>` : `<button class="btn" data-a="${i}">${esc(x.label || x.id)}</button>`)).join('')}</div>`;
   el.querySelector('.w-body').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-a]'); if (!b) return; const x = (a.actions || [])[+b.dataset.a]; b.disabled = true;
@@ -616,7 +617,7 @@ async function boot() {
   }
   place();
   const ctx = () => ({
-    api, esc, toast, store, ago, on, exec, say, fastKind, fastRun, token: getToken, demo: DEMO, deskHref, controlHref, act,
+    api, esc, safeUrl, toast, store, ago, on, exec, say, fastKind, fastRun, token: getToken, demo: DEMO, deskHref, controlHref, act,
     settings: () => H.settings, saveSettings, data: (k) => H.data[k],
     event: (kind, data) => { if (DEMO) { if (kind === 'alex_state') dispatch({ kind, data, id: ++demo.seq }); return; } api('/api/alex/event', { method: 'POST', body: { kind, source: 'home', data } }).catch((e) => toast(`Could not tell ALEX: ${e.message}`, 'bad')); },
     greetLine: () => `Good ${partOfDay()}. Say “Alex, wake up” to wake me.`,

@@ -417,6 +417,8 @@ def check_command(cmd, cwd, shell="bash", depth=0):
         return "that reaches ALEX's own controls, which need the user's tap"
     cwd = cwd or HOME
     for raw in segments:
+        if ps and not WINDOWS:
+            raw = [w.replace("\\", "/") for w in raw]               # PowerShell takes both on Linux and macOS
         words, i = [], 0
         while i < len(raw):
             tok = raw[i]

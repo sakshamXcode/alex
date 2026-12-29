@@ -209,6 +209,44 @@ class OffLimitsTest(unittest.TestCase):
         self.assertIsNone(rails.decide("Read", {"file_path": self.WORK + "/a.py"}, HOME))
         self.assertIsNone(rails.decide("mcp__alex__weather_now", {}, HOME))
 
+    def test_home_reached_through_a_link(self):
+        """A home folder that is itself a link (/home -> /var/home, a moved Windows profile) is guarded like any other."""
+        root = os.path.realpath(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        there, link = os.path.join(root, "there"), os.path.join(root, "home")
+        for folder in (".ssh", "clients", "own", os.path.join(".troupe", "alex")):
+            os.makedirs(os.path.join(there, folder))
+        with open(os.path.join(there, ".troupe", "alex", "off_limits.json"), "w") as fh:
+            json.dump({"folders": ["~/clients"]}, fh)
+        if os.name == "nt":
+            import _winapi
+            _winapi.CreateJunction(there, link)
+            self.addCleanup(os.rmdir, link)              # the link goes first, so nothing is removed through it
+        else:
+            os.symlink(there, link)
+        refused = [("rm -rf ~/.ssh", ""), ("cat ~/.ssh/known_hosts", ""), ("cat known_hosts", ".ssh"), ("echo x > ~/.ssh/config", ""), ("rm -rf ~", ""),
+                   ("git pull", "clients"), ("npm run dev", "clients"), ("touch ~/clients/a", ""), ("cat " + link.replace("\\", "/") + "/.ssh/known_hosts", "")]
+        if os.name == "nt":
+            refused.append(("cat '\\\\?\\" + there + "\\.ssh\\known_hosts'", ""))
+        allowed = [("touch ~/own/a", ""), ("git pull", "own"), ("npm run dev", "own"), ("git log", "clients")]
+        code = ("import json, os, sys; from troupe.alex import rails\n"
+                "print(json.dumps([rails.decide('Bash', {'command': c}, os.path.join(sys.argv[1], f)) for c, f in json.loads(sys.argv[2])]))")
+        env = {k: v for k, v in os.environ.items() if k != "TROUPE_HOME"}
+        out = subprocess.run([sys.executable, "-c", code, link, json.dumps(refused + allowed)], capture_output=True, text=True, cwd=rails.REPO,
+                             env=dict(env, HOME=link, USERPROFILE=link, APPDATA=os.path.join(link, "AppData", "Roaming")), timeout=60)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        for (cmd, folder), why in zip(refused + allowed, json.loads(out.stdout)):
+            (self.assertIsNotNone if (cmd, folder) in refused else self.assertIsNone)(why, (cmd, folder))
+
+    def test_home_below_a_system_folder(self):
+        with mock.patch.object(rails, "HOME", rails.real("/var/home/me")), \
+                mock.patch.object(rails, "SYSTEM_PREFIXES", (rails.real("/var"), rails.real("/root"))):
+            self.assertIsNone(rails.why_no_write("/var/home/me/notes.txt"))
+            for path in ("/var/lib/x", "/var/home/other/x", "/var/home", "/root/x"):
+                self.assertIn("system", rails.why_no_write(path) or "", path)
+        with mock.patch.object(rails, "HOME", rails.real("/root")), mock.patch.object(rails, "SYSTEM_PREFIXES", (rails.real("/root"),)):
+            self.assertIn("system", rails.why_no_write("/root/x") or "")
+
     def test_nothing_is_off_limits_by_default(self):
         limited(self)
         self.assertIsNone(self.bash("npm run dev", self.WORK))

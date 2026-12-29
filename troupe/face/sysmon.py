@@ -24,7 +24,7 @@ from troupe import osal, paths
 
 PROC_ROOT = "/proc"
 SYS_ROOT = "/sys"
-HOME_ROOT = os.path.expanduser("~")
+HOME_ROOT = os.path.realpath(os.path.expanduser("~"))      # processes report their real folder
 CURRENT_UID = osal.current_uid()        # POSIX uid; Windows: this logon session id
 FACE_PID = os.getpid()
 FORCE_AFTER = 10.0              # seconds a stop must be outstanding before force_stop is allowed

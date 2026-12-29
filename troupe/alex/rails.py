@@ -17,7 +17,14 @@ import re
 import sys
 
 WINDOWS = os.name == "nt"
-HOME = os.path.expanduser("~")
+
+
+def real(path):
+    """Where a path really leads: links and Windows short names (C:/Users/ADMINI~1) followed, so one place has one spelling."""
+    return os.path.realpath(re.sub(r"^[\\/]{2}[?.][\\/](?=[A-Za-z]:)", "", path) if WINDOWS else path)
+
+
+HOME = real(os.path.expanduser("~"))          # the home folder itself can be reached through a link
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
 SYSTEM_PREFIXES = ("/etc", "/usr", "/boot", "/var", "/opt", "/root", "/lib", "/lib64", "/sbin", "/bin", "/sys",
                    "/System", "/Library", "/private/etc") + tuple(
@@ -64,8 +71,8 @@ OPENERS = {"xdg-open", "gtk-launch", "gio", "xdotool", "ydotool", "wtype", "gnom
            "konsole", "xterm", "tilix", "kitty", "alacritty", "systemd-run", "at", "open", "osascript", "start", "start-process",
            "saps", "explorer", "rundll32", "mshta", "cscript", "wscript", "wt", "conhost", "wsl", "invoke-expression", "iex",
            "invoke-item", "ii", "start-job", "invoke-command", "icm"}
-SECRET_NAME = re.compile(r"^(\.env(\..+)?|.+\.pem|.+\.key|id_(rsa|ed25519|ecdsa)|\.netrc|\.git-credentials)$")
-SAFE_ENV = re.compile(r"\.(example|sample|template|dist)$")
+SECRET_NAME = re.compile(r"^(\.env(\..+)?|.+\.pem|.+\.key|id_(rsa|ed25519|ecdsa)|\.netrc|\.git-credentials)$", re.I)
+SAFE_ENV = re.compile(r"\.(example|sample|template|dist)$", re.I)
 
 FORBIDDEN = {"sudo", "su", "doas", "pkexec", "apt", "apt-get", "dpkg", "snap", "yum", "dnf", "nmcli", "iptables",
              "ufw", "nft", "openvpn", "wg", "wg-quick", "mkfs", "dd", "shutdown", "reboot", "poweroff", "halt",
@@ -118,20 +125,28 @@ def resolve(path, cwd):
             path = (os.environ.get("ProgramFiles") or "C:/Program Files") + "/Git" + path
     if not os.path.isabs(path):
         path = os.path.join(cwd or HOME, path)
-    return os.path.realpath(path)
+    return real(path)
 
 
 def _under(path, root):
     path, root = os.path.normcase(path), os.path.normcase(root)
+    if sys.platform == "darwin":                                                         # ~/.SSH is ~/.ssh there
+        path, root = path.lower(), root.lower()
     return path == root or path.startswith(root.rstrip(os.sep) + os.sep)
 
 
+def _system(path):
+    """True for the system's own folders. A home folder that lies below one (/var/home/me) is still the user's."""
+    return any(_under(path, p) and not (HOME != p and _under(HOME, p) and _under(path, HOME)) for p in SYSTEM_PREFIXES)
+
+
 def secret(path):
+    path = real(path)
     name = os.path.basename(path)
     if SECRET_NAME.match(name) and not SAFE_ENV.search(name):
         return True
     return _under(path, os.path.join(os.path.dirname(alex_home()), "face.token")) or \
-        any(_under(path, os.path.join(HOME, p)) for p in PRIVATE)
+        any(_under(path, real(os.path.join(HOME, p))) for p in PRIVATE)
 
 
 def alex_home():
@@ -167,7 +182,8 @@ def net_blocked(text):
 
 def off_limits(path):
     """True for anything in a folder or repo the user marked off limits."""
-    if any(_under(path, os.path.realpath(os.path.join(HOME, os.path.expanduser(d)))) for d in limits("folders")):
+    path = real(path)
+    if any(_under(path, real(os.path.join(HOME, os.path.expanduser(d)))) for d in limits("folders")):
         return True
     remotes = [r.lower() for r in limits("git_remotes")]
     folder = path
@@ -191,11 +207,12 @@ def private(path):
 
 
 def why_no_write(path):
-    if any(_under(path, p) for p in SYSTEM_PREFIXES):
+    path = real(path)
+    if _system(path):
         return f"{path} is system configuration"
     if secret(path):
         return f"{path} holds secrets or access keys"
-    if any(_under(path, os.path.realpath(os.path.join(HOME, p))) for p in NO_WRITE) or \
+    if any(_under(path, real(os.path.join(HOME, p))) for p in NO_WRITE) or \
             any(_under(path, os.path.join(alex_home(), p)) for p in NO_WRITE_ALEX):
         return f"{path} holds ALEX's locks; only the user edits it"
     if _under(path, REPO) and _json("settings.json").get("consent_self_edit") is not True:
@@ -207,9 +224,10 @@ def why_no_write(path):
 
 def why_no_remove(path):
     """Like why_no_write, for a command that also reaches everything inside: nothing guarded may lie in this folder."""
+    path = real(path)
     keep = [HOME] + [os.path.join(HOME, p) for p in PRIVATE + NO_WRITE] + [os.path.join(alex_home(), p) for p in NO_WRITE_ALEX] + \
         [os.path.join(HOME, os.path.expanduser(d)) for d in limits("folders")] + [p for p in SYSTEM_PREFIXES if os.path.isabs(p)]
-    inside = next((p for p in keep if _under(os.path.realpath(p), path) and os.path.exists(p)), None)
+    inside = next((p for p in keep if _under(real(p), path) and os.path.exists(p)), None)
     return why_no_write(path) or (f"{path} contains {inside}, which must stay" if inside else None)
 
 
@@ -399,7 +417,7 @@ def _write_reason(word, cwd, removes=False):
     if REGISTRY.match(word):
         return "the registry is system configuration"
     full = resolve(word, cwd)
-    if full == os.path.realpath(os.path.join(HOME, CLAUDE_SETTINGS)):
+    if full == real(os.path.join(HOME, CLAUDE_SETTINGS)):
         return "change Claude settings with the Edit tool so the guards can be checked"
     for path in _expand(full):
         why = why_no_remove(path) if removes else why_no_write(path)
@@ -415,7 +433,7 @@ def check_command(cmd, cwd, shell="bash", depth=0):
     heads = [_name(s[0]) for s in (_strip(list(seg)) for seg in segments) if s]
     if any(RUNNERS.match(h) for h in heads) and CONTROLS.search(cmd):
         return "that reaches ALEX's own controls, which need the user's tap"
-    cwd = cwd or HOME
+    cwd = real(cwd or HOME)
     for raw in segments:
         if ps and not WINDOWS:
             raw = [w.replace("\\", "/") for w in raw]               # PowerShell takes both on Linux and macOS
@@ -551,7 +569,7 @@ def decide(tool, tool_input, cwd):
         if not path:
             return None
         full = resolve(path, cwd)
-        if full == os.path.realpath(os.path.join(HOME, CLAUDE_SETTINGS)):
+        if full == real(os.path.join(HOME, CLAUDE_SETTINGS)):
             return settings_edit(tool, tool_input, full)
         return why_no_write(full)
     if tool in ("Read", "Grep") and path and private(resolve(path, cwd)):

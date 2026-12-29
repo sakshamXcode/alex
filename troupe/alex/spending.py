@@ -196,7 +196,7 @@ def report(today=None):
 def _codex_local(day):
     """Read only cumulative Codex session counters for this local date; never read prompts into the ledger."""
     target = datetime.date.fromisoformat(day)
-    root = Path.home() / ".codex" / "sessions"
+    root = Path(os.path.expanduser("~")) / ".codex" / "sessions"
     totals = {k: 0 for k in ("input_tokens", "output_tokens", "cached_tokens", "cache_creation_tokens", "total_tokens")}
     sessions = 0
     for date in (target - datetime.timedelta(days=1), target):

@@ -184,7 +184,10 @@ def run(argv):
     hits = scan(targets, load_terms(terms_path))
     cwd = os.getcwd()
     for h in hits:
-        rel = os.path.relpath(h["file"], cwd)
+        try:
+            rel = os.path.relpath(h["file"], cwd)
+        except ValueError:                       # Windows: the file is on another drive
+            rel = ".."
         h["file"] = rel if not rel.startswith("..") else h["file"]
         h["match"] = _mask(h["match"])
     if as_json:

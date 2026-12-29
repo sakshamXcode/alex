@@ -5,8 +5,9 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
-from tests import on_linux, symlink
+from tests import on_linux
 from troupe.face import sysmon
 
 UID = 4242
@@ -22,13 +23,25 @@ def write_proc(root, pid, name, ppid=1, argv=None, uid=UID, start=1000, cwd=None
         fh.write("Name:\t%s\nUid:\t%d\t%d\t%d\t%d\n" % (name, uid, uid, uid, uid))
     with open(os.path.join(d, "cmdline"), "wb") as fh:
         fh.write(b"\0".join(a.encode() for a in (argv or [name])) + b"\0")
-    if cwd:
-        symlink(cwd, os.path.join(d, "cwd"))
+    if cwd and os.name == "nt":
+        with open(os.path.join(d, "cwd"), "w", encoding="utf-8") as fh:         # links need extra rights there; see Fixture
+            fh.write(cwd)
+    elif cwd:
+        os.symlink(cwd, os.path.join(d, "cwd"))
+
+
+def read_text(path):
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
 
 
 class Fixture(unittest.TestCase):
     def setUp(self):
         on_linux(self)
+        if os.name == "nt":
+            patch = mock.patch.object(sysmon.os, "readlink", read_text)
+            patch.start()
+            self.addCleanup(patch.stop)
         self.tmp = tempfile.TemporaryDirectory()
         self.root = os.path.join(self.tmp.name, "proc")
         self.home = os.path.join(self.tmp.name, "home")

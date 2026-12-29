@@ -25,7 +25,7 @@ class Home(unittest.TestCase):
         self.addCleanup(self.patch.stop)
 
     def fake_bin(self, name, body="#!/bin/sh\nexit 0\n"):
-        path = os.path.join(self.bin, name)
+        path = os.path.join(self.bin, name + (".cmd" if os.name == "nt" else ""))       # as npm installs them; Windows runs nothing without an ending
         with open(path, "w") as fh:
             fh.write(body)
         os.chmod(path, stat.S_IRWXU)

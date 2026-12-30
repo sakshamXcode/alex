@@ -14,11 +14,24 @@ ALEX ships inside **troupe**, a small toolkit for running a self-checking team o
 [troupe: the AI team](#troupe-the-ai-team) below). Everything is plain Python 3.9+ standard library: no pip
 packages, no build step, no cloud service of its own.
 
-```text
-you ── voice / typing ──▶ ALEX (front desk) ──▶ Home widgets · Desk chats · Control Room
-                              │
-                              └──▶ heavy workers / Claude Code sessions (only if you allow it)
-```
+## How it works
+
+You talk, ALEX answers, and asks before it touches anything.
+
+<a href=".github/flow.svg"><picture><source media="(max-width: 600px)" srcset=".github/flow-phone.svg"><img src=".github/flow.svg" width="100%" alt="How ALEX works: Talk or type, then Home screen, then Easy or hard, then The AI you have, then Asks you first, then Does it, says it, then Remembers, then Watches agents"></picture></a>
+
+<details><summary>The same steps in words, with the files that do them</summary>
+
+1. **Talk or type.** Microphone, a clap or the keyboard. <sub>you</sub> [`ears.py`](troupe/alex/ears.py)
+2. **Home screen.** A page on your own PC, live updates (SSE). <sub>screen</sub> [`server.py`](troupe/face/server.py)
+3. **Easy or hard?** Screen commands need no AI at all. <sub>server</sub> [`intents.py`](troupe/alex/intents.py) → step 6 (easy)
+4. **The AI you have.** Claude Code, Gemini CLI or an API key. <sub>AI</sub> [`providers.py`](troupe/alex/providers.py)
+5. **Asks you first.** Every risky step waits for your click. <sub>check</sub> [`approvals.py`](troupe/face/approvals.py)
+6. **Does it, says it.** On the screen and out loud. <sub>screen</sub> [`voice.py`](troupe/alex/voice.py)
+7. **Remembers.** Small files on your PC, no cloud of its own. <sub>data</sub> [`memory.py`](troupe/alex/memory.py)
+8. **Watches agents.** Claude Code and Codex, from their own logs. <sub>server</sub> [`watchers.py`](troupe/face/watchers.py) → step 2 (stuck, done, cost)
+
+</details>
 
 ## Requirements
 

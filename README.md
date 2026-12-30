@@ -1,3 +1,5 @@
+<a href="https://sakshamxcode.github.io"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/sakshamXcode/sakshamXcode/main/assets/alex-phone.webp"><img src="https://raw.githubusercontent.com/sakshamXcode/sakshamXcode/main/assets/alex.webp" alt="ALEX watches over your computer while you talk to it" width="100%"></picture></a>
+
 # ALEX
 
 [![tests](https://github.com/sakshamXcode/alex/actions/workflows/tests.yml/badge.svg)](https://github.com/sakshamXcode/alex/actions/workflows/tests.yml)

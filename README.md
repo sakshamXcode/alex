@@ -1,4 +1,4 @@
-<a href="https://sakshamxcode.github.io"><picture><source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/sakshamXcode/sakshamXcode/main/assets/alex-phone.webp"><img src="https://raw.githubusercontent.com/sakshamXcode/sakshamXcode/main/assets/alex.webp" alt="ALEX watches over your computer while you talk to it" width="100%"></picture></a>
+<picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset=".github/film-phone-still.webp"><source media="(prefers-reduced-motion: reduce)" srcset=".github/film-still.webp"><source media="(max-width: 600px)" srcset=".github/film-phone.webp"><img src=".github/film.webp" width="100%" alt="ALEX. What: An assistant on your own computer. It shows all your coding agents on one screen, answers by voice or text, and asks before a risky step. Why: When several AI agents work at once, one of them is always waiting for an answer in a window nobody looks at. How: 1. All your agents on one screen. ALEX reads their logs by itself. Nobody has to report to it. 2. Ask, out loud or typed. This question needs no AI, so the answer is instant and costs nothing. 3. It stops before anything risky. The agent wants to install a package. The exact command is on the card. 4. You click, and it goes on. Once, for this session, or not at all. Without an answer it stays closed."></picture>
 
 # ALEX
 
@@ -14,11 +14,15 @@ ALEX ships inside **troupe**, a small toolkit for running a self-checking team o
 [troupe: the AI team](#troupe-the-ai-team) below). Everything is plain Python 3.9+ standard library: no pip
 packages, no build step, no cloud service of its own.
 
+## Who it is for
+
+<picture><source media="(max-width: 600px)" srcset=".github/use-phone.svg"><img src=".github/use.svg" width="100%" alt="Who it is for. A developer with several coding agents running who wants to see who is working, who is waiting and what it costs. Somebody with busy hands who would rather ask out loud than open another window. A careful person who wants an AI on their computer that asks first."></picture>
+
 ## How it works
 
 You talk, ALEX answers, and asks before it touches anything.
 
-<a href=".github/flow.svg"><picture><source media="(max-width: 600px)" srcset=".github/flow-phone.svg"><img src=".github/flow.svg" width="100%" alt="How ALEX works: Talk or type, then Home screen, then Easy or hard, then The AI you have, then Asks you first, then Does it, says it, then Remembers, then Watches agents"></picture></a>
+<picture><source media="(max-width: 600px)" srcset=".github/flow-phone.svg"><img src=".github/flow.svg" width="100%" alt="How ALEX works: Talk or type, then Home screen, then Easy or hard, then The AI you have, then Asks you first, then Does it, says it, then Remembers, then Watches agents. One example, “Who is waiting on me?”: 1. Three AI agents are at work. ALEX reads their logs, so nobody has to report to it. 2. You ask: “Who is waiting on me?” 3. ALEX knows this question by itself. No AI is asked, so it costs nothing. 4. “3 agent sessions, 1 waiting on you.” 5. The waiting one wants to run: npm install stripe. Nothing happens until you answer. 6. You click “Allow once”. The screen updates by itself, and the agent goes on."></picture>
 
 <details><summary>The same steps in words, with the files that do them</summary>
 
@@ -30,6 +34,30 @@ You talk, ALEX answers, and asks before it touches anything.
 6. **Does it, says it.** On the screen and out loud. <sub>screen</sub> [`voice.py`](troupe/alex/voice.py)
 7. **Remembers.** Small files on your PC, no cloud of its own. <sub>data</sub> [`memory.py`](troupe/alex/memory.py)
 8. **Watches agents.** Claude Code and Codex, from their own logs. <sub>server</sub> [`watchers.py`](troupe/face/watchers.py) → step 2 (stuck, done, cost)
+
+</details>
+
+<details><summary>Why it is built this way, and what happens when something goes wrong</summary>
+
+**What was chosen, and what it costs**
+
+- **Python with no packages at all** instead of a web framework and the usual libraries: a program that can touch your computer should have as little unknown code in it as possible, and it installs anywhere. *The price:* The web server, the live updates and the tool protocol are written by hand. That is a lot of code to look after.
+- **A fixed list for simple requests** instead of sending every sentence to an AI: it answers at once, for free, and the same way every time. *The price:* It only understands the sentences on the list. Everything else goes to the AI.
+- **The AI tools you already pay for** instead of its own AI account: there is no extra bill, and ALEX never switches to a paid key by itself. *The price:* It has to follow every change those tools make.
+- **A click for every risky step** instead of letting the agent run free: one wrong command can delete a day of work. *The price:* It is slower. “Allow for this session” is the way out.
+
+**When something goes wrong**
+
+- **The list of forbidden folders cannot be read.** ALEX refuses instead of guessing. [`rails.py`](troupe/alex/rails.py)
+- **ALEX changes its own code and breaks it.** A small helper notices that it does not start, and puts the last good copy back (Linux). [`reboot.py`](troupe/alex/reboot.py)
+- **Two agents want the same job.** Only one of them can take it, because the database hands it out in one step. [`bus.py`](troupe/bus.py)
+- **Another program on the computer calls it.** It needs a secret token from a file that only you can read. [`server.py`](troupe/face/server.py)
+
+**Tests.** 467 test functions, run on Linux, Windows and macOS with an old and a new Python, plus a scan that stops private data from being published.
+
+**Limits.** The voice and the microphone are not tested on Windows yet. On macOS only the automatic tests have run, nobody has used it there every day. The guard is a tripwire, not a locked room: it stops mistakes, not an attacker. Pausing a process does not work on Windows.
+
+**One request, followed step by step through the code.** [ALEX with the lid off](https://the-saksham-world.vercel.app/how/#alex)
 
 </details>
 
